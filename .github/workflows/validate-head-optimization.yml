@@ -112,8 +112,23 @@ jobs:
               re.I,
           )
 
-          def normalize_generated_ecosystem(value):
-              return ecosystem_block_re.sub("", value)
+          homepage_main_re = re.compile(
+              r"(<main\b[^>]*>)[\s\S]*?(</main\s*>)",
+              re.I,
+          )
+
+          def normalize_generated_ecosystem(value, relative_path=None):
+              value = ecosystem_block_re.sub("", value)
+              # Only index.html may replace its main element as part of Step 3.
+              # All content outside that one element and every other page body
+              # remain byte-for-byte protected by the comparison below.
+              if relative_path == "index.html":
+                  value = homepage_main_re.sub(
+                      r"\1<!-- KOV_STEP3_HOMEPAGE_MAIN -->\2",
+                      value,
+                      count=1,
+                  )
+              return value
 
           failures = []
           noindex_pages = 0
@@ -153,8 +168,10 @@ jobs:
               after_body = body_re.search(after)
               before_body_text = before_body.group(0) if before_body else ""
               after_body_text = after_body.group(0) if after_body else ""
-              if normalize_expected_cache_versions(before_body_text) != normalize_expected_cache_versions(
-                  normalize_generated_ecosystem(after_body_text)
+              if normalize_expected_cache_versions(
+                  normalize_generated_ecosystem(before_body_text, relative)
+              ) != normalize_expected_cache_versions(
+                  normalize_generated_ecosystem(after_body_text, relative)
               ):
                   failures.append(f"{relative}: BODY changed beyond the approved global asset cache-version refresh and marked ecosystem module")
 
@@ -173,8 +190,10 @@ jobs:
               def outside_head(value):
                   return head_re.sub("<!-- KOV_HEAD_BLOCK -->", value, count=1)
 
-              if normalize_expected_cache_versions(outside_head(before)) != normalize_expected_cache_versions(
-                  normalize_generated_ecosystem(outside_head(after))
+              if normalize_expected_cache_versions(
+                  normalize_generated_ecosystem(outside_head(before), relative)
+              ) != normalize_expected_cache_versions(
+                  normalize_generated_ecosystem(outside_head(after), relative)
               ):
                   failures.append(f"{relative}: content outside HEAD changed beyond the approved global asset cache-version refresh and marked ecosystem module")
 
@@ -386,7 +405,40 @@ jobs:
 
           homepage = output / "index.html"
           homepage_text = homepage.read_text(encoding="utf-8")
-          homepage_head = head_re.search(homepage_text).group(2)
+          homepage_head_match = head_re.search(homepage_text)
+          homepage_head = homepage_head_match.group(2) if homepage_head_match else ""
+          homepage_main_match = homepage_main_re.search(homepage_text)
+          if not homepage_main_match:
+              failures.append("Homepage is missing its main element")
+          else:
+              homepage_main = homepage_main_match.group(0)
+              if len(re.findall(r"<h1\b", homepage_main, re.I)) != 1:
+                  failures.append("Step 3 homepage must contain exactly one H1")
+              if len(re.findall(r"<section\b", homepage_main, re.I)) != 9:
+                  failures.append("Step 3 homepage must contain exactly nine primary sections")
+              required_service_routes = (
+                  "/resume-cv-writing.html",
+                  "/linkedin-profile-optimization.html",
+                  "/career-documents.html",
+                  "/career-portfolio-development.html",
+                  "/personal-career-website.html",
+                  "/career-positioning-optimization.html",
+                  "/career-coaching.html",
+              )
+              for route in required_service_routes:
+                  if f'href="{route}"' not in homepage_main:
+                      failures.append(f"Step 3 homepage is missing Individual Career Service link {route}")
+              unsupported_homepage_claims = (
+                  "As referenced by leaders in",
+                  "no junior hand-off",
+                  "offshore desk",
+                  "Extraction",
+              )
+              for claim in unsupported_homepage_claims:
+                  if claim.casefold() in homepage_main.casefold():
+                      failures.append(f"Step 3 homepage contains retired or unsupported claim: {claim}")
+          if "kov-homepage-step3.css" not in homepage_head:
+              failures.append("Step 3 homepage stylesheet is missing from the generated HEAD")
           homepage_script = generated_script.search(homepage_head)
           if not homepage_script:
               failures.append("Homepage is missing the generated KOV JSON-LD script")
@@ -410,7 +462,8 @@ jobs:
           print(f"PASS: all {len(active_paths):,} active public pages contain one central catalogue @id reference and no duplicated dataset records.")
           print("PASS: central JSON-LD catalogue contains three parent groups and all 18 complete record arrays.")
           print("PASS: all 18 legacy individual JSON endpoints remain available for compatibility.")
-          print("PASS: page bodies and all content outside HEAD are unchanged.")
+          print("PASS: all page bodies are unchanged except the approved Step 3 homepage main; all other content outside HEAD is unchanged.")
+          print("PASS: Step 3 homepage has one H1, nine sections, seven Individual Career Service links and no retired claims.")
           print("PASS: existing canonical URLs, robots directives, social metadata, scripts, stylesheets and unrelated HEAD content are unchanged.")
           print(f"PASS: {noindex_pages} noindex pages retained their robots directives; inactive pages do not reference full catalogue packages.")
           print(f"PAGE RECONCILIATION: manifest={len(inventory_paths)}; manifest paths absent from public output={len(missing)}; published HTML absent from manifest={len(unmanifested)}; public HTML={len(pages)}; net difference={len(inventory_paths)-len(pages)}.")
