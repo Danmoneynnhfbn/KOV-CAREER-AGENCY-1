@@ -163,3 +163,13 @@ The Cloudflare Pages builder is `scripts/build_cloudflare_pages.py`. Its `SKIP_D
 - Never claim a form is working until the entire journey is tested.
 - Never incur unapproved paid charges.
 - At every stage, update this file's completion ledger and verified current checkpoint on the active working branch. Since this file is in `development/`, it is excluded from the Pages build.
+
+
+## Step 3 — Homepage Commercial Transformation (implementation committed; verification pending)
+
+- Replaced the repeated homepage story with a customer-first journey: career-move problem, candidate-side solution, two distinct service pathways, agreed process, approval boundaries, written scope/fees, FAQs and a clear enquiry CTA.
+- Removed the unsupported press-logo strip and the unsubstantiated "no junior hand-off/offshore desk" claims. No client testimonial, outcome figure, interview volume or placement promise was introduced.
+- Kept Private Career Representation as the primary managed service and linked all seven Individual Career Services to their existing public routes.
+- The 7.5 MB source `index.html` remains untouched. The Pages builder injects the separate `development/KOV-HOMEPAGE-STEP3.html` fragment into staged `dist/index.html` only, preserving the source HEAD and embedded discovery/structured-data catalogue. The stylesheet is injected into generated output using the existing marked-style convention, then processed by the normal HEAD-preservation check.
+- Responsive styling, keyboard focus states and reduced-motion support are included in `css/kov-homepage-step3.css`.
+- Verification pending: fresh branch CI, current-head Pages preview, public links and images, internal-document 404 checks, and confirmation that production remains on the master deployment.
