@@ -653,7 +653,7 @@ def inject_style(html_doc: str) -> str:
     if STYLE_MARKER in html_doc:
         html_doc = re.sub(r'\s*<link\b[^>]*' + STYLE_MARKER + r'[^>]*>', '', html_doc, flags=re.I)
     if re.search(r"</head\s*>", html_doc, flags=re.I):
-        link = '<link rel="stylesheet" href="/css/kov-commercial-ecosystem.css?v=1" ' + STYLE_MARKER + '>'
+        link = '<link rel="stylesheet" href="/css/kov-commercial-ecosystem.css?v=2" ' + STYLE_MARKER + '>'
         return re.sub(r"</head\s*>", link + "\n</head>", html_doc, count=1, flags=re.I)
     return html_doc
 
@@ -694,6 +694,7 @@ def main() -> None:
         raise SystemExit("Commercial page map is incomplete; refusing to build generic fallback links.")
 
     counts = Counter()
+    journey_counts = Counter()
     injected = 0
     skipped = Counter()
     for route, row in pages.items():
@@ -776,7 +777,8 @@ def main() -> None:
         body = main_match.group(1) if main_match else document
         existing = existing_body_routes(body, route)
         links = [(target, description) for target, description in links if target not in existing]
-        if not links:
+        journey = page_journey(route, row, document)
+        if not links and not journey:
             skipped["relationships_already_present_in_body"] += 1
             continue
 
@@ -786,17 +788,35 @@ def main() -> None:
         file_path.write_text(document, encoding="utf-8")
         injected += 1
         counts[family] += 1
+        if journey:
+            journey_counts[family] += 1
 
-    print("KOV commercial ecosystem links built.")
+    print("KOV page-specific commercial journeys built.")
     print("Published sitemap routes:", len(public_routes))
     print("Mapped commercial routes:", len(pages))
     print("Pages connected:", injected)
+    print("  Problem-led journeys:", sum(journey_counts.values()))
+    for family, total in sorted(journey_counts.items()):
+        print("  problem-led / " + family + ": " + str(total))
     for family, total in sorted(counts.items()):
         print("  " + family + ": " + str(total))
     for reason, total in sorted(skipped.items()):
         print("  skipped / " + reason + ": " + str(total))
-    if injected < 200:
-        raise SystemExit("Too few pages received contextual ecosystem links; check page-map relationships.")
+    required_journey_families = {
+        "Role/occupation subject": 500,
+        "Industry subject": 18,
+        "Geography/market subject": 180,
+        "Career resource/research": 80,
+    }
+    for family, minimum in required_journey_families.items():
+        actual = journey_counts[family]
+        if actual < minimum:
+            raise SystemExit(
+                f"Insufficient page-specific journeys for {family}: {actual} < {minimum}. "
+                "Review source pages, publication exclusions and the page map."
+            )
+    if injected < 800:
+        raise SystemExit("Too few published pages received contextual journeys; inspect sitemap and page-map coverage.")
 
 if __name__ == "__main__":
     main()
