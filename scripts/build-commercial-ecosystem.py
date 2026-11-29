@@ -459,8 +459,7 @@ def page_journey(route: str, row: dict[str, str], document: str) -> dict[str, ob
         match = re.search(r"(?:career support|job search|career move|market research guide|career market)\s+(?:in|for|to)\s+(.+?)(?:\s*[|—-]\s*KOV.*)?$", title, re.I)
         topic = route_topic(route, row, document)
         market = clean_topic(match.group(1)) if match else clean_topic(re.sub(r"^(?:Executive\s+)?(?:Career Support|Job Search Support|Job Search)\s+", "", topic, flags=re.I))
-        if not market or market.lower() in {"your market", "countries we serve"}:
-            if route.rstrip("/") in {"/countries-we-serve", "/countries-we-serve.html"}:
+        if route.rstrip("/") in {"/countries-we-serve", "/countries-we-serve.html"}:
             market = "the countries and markets you are considering"
         elif not market or market.lower() in {"your market", "countries we serve"}:
             market = "the markets you are considering"
