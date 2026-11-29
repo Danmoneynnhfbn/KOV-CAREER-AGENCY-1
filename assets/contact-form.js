@@ -67,6 +67,13 @@
     }
   }
 
+  const params = new URLSearchParams(location.search);
+  const inquiryTopic = String(params.get("topic") || "")
+    .replace(/[\\r\\n\\t]+/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim()
+    .slice(0, 140);
+
   const message = form.elements.namedItem('Message');
   if (message instanceof HTMLTextAreaElement) {
     message.id = "career-inquiry-message";
@@ -75,6 +82,9 @@
     if (label) {
       label.htmlFor = message.id;
       label.textContent = "Anything else you would like KOV to know? (optional)";
+    }
+    if (inquiryTopic && !message.value.trim()) {
+      message.value = `I am enquiring about: ${inquiryTopic}. I would like to discuss the most relevant KOV support and next step.`;
     }
   }
 
@@ -112,8 +122,10 @@
       `Email: ${field("Email")}`,
       `Career stage: ${field("Audience")}`,
       `Service of interest: ${serviceLabels.get(field("ServiceInterest")) || "Not specified"}`,
+      `Page topic: ${inquiryTopic || "Not specified"}`,
       field("Message"),
     ].filter(Boolean).join("\n");
-    window.location.href = `mailto:daniel@kovcareeragency.org?subject=${encodeURIComponent("Contact Inquiry")}&body=${encodeURIComponent(body)}`;
+    const subject = inquiryTopic ? `Career enquiry: ${inquiryTopic}` : "Contact Inquiry";
+    window.location.href = `mailto:daniel@kovcareeragency.org?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 })();
