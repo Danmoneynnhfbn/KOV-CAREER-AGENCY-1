@@ -50,14 +50,6 @@ def main() -> None:
         raise SystemExit("npm is required to build the React homepage and navigation bundle.")
     subprocess.run([npm, "run", "build:react"], cwd=str(ROOT), check=True)
 
-    # Regenerate search content/catalogue from the current sitemap so new public
-    # resources appear in site search and the shared footer's expandable directory.
-    subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "build-site-search-index.py")],
-        cwd=str(ROOT),
-        check=True,
-    )
-
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -188,6 +180,14 @@ def main() -> None:
     ecosystem_builder = ROOT / "scripts" / "build-commercial-ecosystem.py"
     subprocess.run(
         [sys.executable, str(ecosystem_builder), "--source-root", str(ROOT), "--output-root", str(OUT)],
+        cwd=str(ROOT),
+        check=True,
+    )
+
+    # Build search data from the finished staged pages so injected, page-specific
+    # commercial journeys are searchable in the same release as the HTML.
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build-site-search-index.py"), "--root", str(OUT)],
         cwd=str(ROOT),
         check=True,
     )
