@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,4 +92,37 @@ check("contact.html?service=positioning&amp;topic=" in section, "Generated page 
 check("career-positioning-optimization.html" in section and "resume-cv-writing.html" in section, "Generated page block must link the mapped existing services")
 check("Related Career Pathways" not in section, "Subject pages must not rely on the old generic family-only panel")
 
-print("KOV page-specific commercial journey regression checks passed.")
+# Build search data from final staged pages, including generated journey content.
+search_index_script = ROOT / "scripts" / "build-site-search-index.py"
+with tempfile.TemporaryDirectory(prefix="kov-search-index-") as temporary:
+    staged = Path(temporary)
+    (staged / "assets").mkdir(parents=True)
+    (staged / "roles" / "ceo").mkdir(parents=True)
+    (staged / "sitemap.xml").write_text(
+        '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        '<url><loc>https://www.kovcareeragency.org/roles/ceo/</loc></url></urlset>',
+        encoding="utf-8",
+    )
+    (staged / "roles" / "ceo" / "index.html").write_text(
+        '<html><head><title>CEO Career Positioning | KOV</title>'
+        '<meta name="description" content="Career positioning for CEOs."></head>'
+        '<body><main><h1>CEO career direction</h1>'
+        '<section data-kov-ecosystem="v1"><h2>Executive leadership evidence</h2>'
+        '<p>Show verified enterprise leadership, governance responsibility and transformation outcomes.</p>'
+        '</section></main></body></html>',
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [sys.executable, str(search_index_script), "--root", str(staged)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    indexed_content = (staged / "assets" / "site-search-content.js").read_text(encoding="utf-8")
+    indexed_catalog = (staged / "assets" / "site-search-index.js").read_text(encoding="utf-8")
+    check("verified enterprise leadership" in indexed_content.lower(),
+          "Published search data must include the generated staged journey content.")
+    check("CEO Career Positioning" in indexed_catalog,
+          "SEO page catalogue must be generated from the staged page.")
+
+print("KOV page-specific commercial journeys and final-stage search-index regression checks passed.")
