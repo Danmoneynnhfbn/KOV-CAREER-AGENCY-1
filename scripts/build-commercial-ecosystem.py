@@ -415,9 +415,9 @@ def page_journey(route: str, row: dict[str, str], document: str) -> dict[str, ob
         if any(term in role_text for term in ("board", "non-executive", "chair")):
             keys, primary, focus = ["documents", "resume"], "documents", "governance, oversight and board-facing evidence"
         elif any(term in role_text for term in ("chief", "ceo", "cfo", "cio", "cto", "ciso", "chro", "cmo", "coo", "managing director", "managing partner")):
-            keys, primary, focus = ["positioning", "resume", "linkedin"], "mandate, decision authority and attributable leadership outcomes"
+            keys, primary, focus = ["positioning", "resume", "linkedin"], "positioning", "mandate, decision authority and attributable leadership outcomes"
         else:
-            keys, primary, focus = ["positioning", "resume"], "functional scope, relevant evidence and the next level of responsibility"
+            keys, primary, focus = ["positioning", "resume"], "positioning", "functional scope, relevant evidence and the next level of responsibility"
         return {
             "eyebrow": f"ROLE- AND INDUSTRY-SPECIFIC CAREER DECISION · {role} · {industry}",
             "heading": f"Make your {role} experience relevant to {industry} opportunities",
