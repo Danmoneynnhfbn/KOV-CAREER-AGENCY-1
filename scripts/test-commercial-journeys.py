@@ -103,6 +103,10 @@ with tempfile.TemporaryDirectory(prefix="kov-search-index-") as temporary:
         '<url><loc>https://www.kovcareeragency.org/roles/ceo/</loc></url></urlset>',
         encoding="utf-8",
     )
+    updated_lastmod = builder.update_sitemap_lastmod(staged / "sitemap.xml", {"/roles/ceo/"})
+    staged_sitemap = (staged / "sitemap.xml").read_text(encoding="utf-8")
+    check(updated_lastmod == 1 and "<lastmod>2026-11-29</lastmod>" in staged_sitemap,
+          "Changed commercial pages must receive an accurate sitemap lastmod.")
     (staged / "roles" / "ceo" / "index.html").write_text(
         '<html><head><title>CEO Career Positioning | KOV</title>'
         '<meta name="description" content="Career positioning for CEOs."></head>'
