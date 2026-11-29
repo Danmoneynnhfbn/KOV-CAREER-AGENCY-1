@@ -22,6 +22,8 @@ jobs:
         run: python scripts/validate-service-page-catalogue.py
       - name: Audit every sitemap page and contextual service handoff
         run: python scripts/audit-commercial-content.py --output-dir "$RUNNER_TEMP/kov-commercial-audit"
+      - name: Test page-specific commercial journeys
+        run: python scripts/test-commercial-journeys.py
       - name: Upload page-level audit and summary
         uses: actions/upload-artifact@v4
         with:
