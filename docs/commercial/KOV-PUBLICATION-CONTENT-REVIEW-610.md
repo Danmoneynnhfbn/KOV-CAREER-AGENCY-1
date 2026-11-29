@@ -75,6 +75,14 @@ The 28 November 2026 Search Console inspection sample found a mixture of states:
 
 Use the route-level Search Console inspection before any page-specific index-policy decision. Preserve useful and relevant routes; do not redirect unrelated pages to the homepage.
 
+## 29 November production journey release
+
+The commercial journey work was merged and deployed to Cloudflare Pages on 29 November 2026 (production commit `88fb7718ad2fbb7789845bb08a961efa98244ac4`). The generated output contains **651 problem-led journeys** and **755 total page connections** across eligible, already-published subject routes.
+
+The production sitemap remains at **1,424 URLs**. Its `lastmod` was refreshed to `2026-11-29` for the 755 routes whose staged HTML received a generated journey or contextual service connection. Unmodified routes retained their previous dates. No new public URLs were created by this release.
+
+This does **not** complete the 610-route editorial queue. The generated commercial journey blocks help readers connect relevant subject pages to existing KOV services, but they do not replace the page-by-page work needed to remove generic or staged copy, verify facts and sources, resolve publication-status conflicts, and approve substantive editorial content. The source-content review remains outstanding.
+
 ## Protected
 
 - No public URL, canonical, robots directive, Open Graph, Twitter, schema HEAD or sitemap record is changed by this review.

@@ -1,9 +1,45 @@
 # KOV Career Agency Revamp — Master Roadmap and Execution Checkpoint
 
-Last checked: 28 November 2026
+Last checked: 29 November 2026
 Owner: KOV Career Agency
 Repository: https://github.com/Danmoneynnhfbn/KOV-CAREER-AGENCY-1
 Production domain: https://kovcareeragency.org
+
+## Current verified release checkpoint — 29 November 2026
+
+### Production release
+- **PR #46** — site-wide commercial journeys and homepage transformation — merged to `master`; merge commit `7bd7d9d4f2349f2b4e48a8caf88fa6bbf72ace86`.
+- **PR #47** — final-stage site-search indexing and sitemap last-modified handling — merged to `master`; merge commit `88fb7718ad2fbb7789845bb08a961efa98244ac4`.
+- Cloudflare Pages production deployment: `9ce45438-2027-4009-87ea-e7e411d140dd`; URL https://9ce45438.kov-career-agency.pages.dev. Cloudflare reports successful clone, build and deploy stages.
+- Production domains: https://kovcareeragency.org and https://www.kovcareeragency.org.
+- Live checks confirmed the revised homepage, a CEO role page, contextual service links and service-prefilled contact handoffs.
+
+### Published page journeys, site search and sitemap
+- The sitemap remains at **1,424 existing public URLs**. No new 120-page service catalogue was published.
+- The generated Cloudflare output contains **651 problem-led journeys** and **755 total page connections** across eligible, already-published subject pages. Journey sections and contextual links are generated into Pages output; original public URLs and protected HEAD metadata remain intact.
+- The production sitemap contains 1,424 URLs. `lastmod` was updated to `2026-11-29` for **755 changed routes**; dates for unmodified routes were preserved.
+- Search content and the SEO page catalogue are generated from final staged HTML after journey injection. Live checks confirmed the search content includes the new CEO-specific journey wording and the SEO catalogue includes the CEO route.
+
+### Google Search Console baseline after release
+- Connected property: `sc-domain:kovcareeragency.org`.
+- The existing sitemap record reports 1,424 submitted URLs, zero warnings and zero errors. At the time of this check, Search Console's last sitemap download was still **27 November 2026**, before this production release; a post-release Google fetch had not yet been observed.
+- A 10-URL inspection sample returned six “Submitted and indexed”, two “Page with redirect”, one “URL is unknown to Google” and one “Discovered — currently not indexed”. This is a sample, not a whole-site indexing count. The sitemap summary's aggregate `indexed=0` field did not reconcile with the per-URL indexed results; do not treat it as an authoritative site-wide count.
+- Existing canonical/redirect behaviour was preserved. In the sample, some `.html` routes redirect to extensionless canonical URLs; this release did not rewrite existing canonical or robots metadata.
+- Publishing an updated sitemap and `lastmod` values helps discovery; it does not guarantee that Google will crawl or index every route.
+
+### Commercial architecture kept intact
+- Private Career Representation remains the separate primary managed service.
+- The seven current Individual Career Services remain separate, inquiry-led offers.
+- The 120-row service list remains an internal candidate backlog, not 120 approved products or public URLs.
+- The eight executive-specialist URLs remain supporting routes, not eight additional paid products.
+
+### Remaining programme work
+- The 610-route editorial quality queue is **not** complete; these pages still require individual review and substantive content decisions.
+- Server-side enquiry intake is **not** live. The public contact handoff remains mailto-based; no backend lead capture is claimed.
+- Conversion measurement and end-to-end intake analytics remain outstanding.
+- The exhaustive 1,424-route × 3-viewport responsive browser audit was still running as GitHub Actions run `46241779303` at the last check. No failure had been reported, but it must not be recorded as passed until a final conclusion is available.
+
+This checkpoint supersedes the 28 November release-readiness state below. The older Step 1 findings are retained as historical context only.
 
 ## Command protocol
 
@@ -77,7 +113,7 @@ Test public routes, navigation, links, assets, forms, mobile/tablet/desktop, bro
 ### Step 11 — Production Launch and Post-Launch Verification
 Merge approved work, deploy through the production Pages branch, verify both custom domains and the public journeys, confirm enquiry behaviour, assets, redirects, metadata, sitemap and data delivery, record release details, and monitor post-launch issues.
 
-## Step 1 — Verified findings as of 28 November 2026
+## Historical Step 1 findings as of 28 November 2026 (superseded by the current checkpoint)
 
 ### GitHub
 - Repository: `Danmoneynnhfbn/KOV-CAREER-AGENCY-1`.
@@ -113,18 +149,16 @@ The 90 warnings are three viewport warnings for each of 30 FAQ-library pages tha
 - No DNS change, production Worker route, production secret change or paid plan upgrade was made.
 - External Browserless and Geekflare checks hit usage/rate limits during this audit. Do not claim a completed independent screenshot-based visual review.
 
-### Critical Step 2 release blocker — internal docs packaging
-The Cloudflare Pages builder is `scripts/build_cloudflare_pages.py`. Its `SKIP_DIRS` includes `development`, `research`, `scripts` and private/system directories, but does not include `docs`. Its file-walk copies other files into `dist`. PR #37 adds internal commercial documents under `docs/commercial/`, including the service register, Search Console baseline and publication audit. Therefore these internal Markdown files are packaged into the public Pages output unless the builder is corrected.
+### Historical Step 2 blocker — internal docs packaging (resolved in PR #46)
 
-**Do not merge or release PR #37 until Step 2 fixes this.** Explicitly exclude private/internal documentation or use a strict public allowlist. Keep this execution checkpoint under `development/`, which the builder already excludes. Verify the internal preview URLs return 404 or otherwise are not served after the fix.
+The 28 November audit found that the builder could copy internal `docs/commercial/` files into the public Pages output. This was corrected in PR #46. The production builder now excludes the root `docs/` directory and Markdown/reStructuredText files, and it fails closed if internal documentation is found in `dist/`. The release checkpoint and working notes remain under `development/`, which is also excluded from the public Pages package.
 
-### Step 2 patch scope
+### Step 2 patch and release verification (completed)
 
-- Exclude the repository's root `docs/` directory and Markdown/reStructuredText files from the public Pages package.
-- Add a fail-closed post-build check so internal documentation cannot silently enter `dist/`.
-- Correct the mobile Pricing checker to compare measured rectangles, not a nonexistent element property.
-- Keep the 30 FAQ-library missing-`<main>` warnings in the Step 10 accessibility workstream; these warnings are separate from the mobile Pricing failure.
-- Production remains on `master` until all release gates are verified.
+- The Pages builder excludes internal documentation and fails closed if Markdown/reStructuredText material appears in the deployable output.
+- The mobile Pricing regression assertion was corrected to compare measured element rectangles.
+- PR #46's pre-merge release gates passed, including the commercial content audit, JSON-LD/HEAD preservation, Cloudflare validation and the responsive regression suite at the final reviewed head.
+- The approved changes were merged and deployed to Cloudflare Pages production on 29 November 2026. See the current release checkpoint above.
 
 ### Other recorded items
 - PR #37 body itself documents that the contact form stays on its mailto handoff. Backend is not connected to production; this is a Step 8 task.
@@ -143,16 +177,16 @@ The Cloudflare Pages builder is `scripts/build_cloudflare_pages.py`. Its `SKIP_D
 ## Completion ledger
 
 - [x] Step 1 — Current state and release-readiness audit completed; current blockers recorded.
-- [ ] Step 2 — Phase 2 fixes, validation and approved release.
-- [ ] Step 3 — Homepage commercial transformation.
-- [ ] Step 4 — Core service ecosystem.
+- [x] Step 2 — Phase 2 fixes, validation and approved release completed through PR #46.
+- [x] Step 3 — Homepage commercial transformation deployed to production.
+- [x] Step 4 — Seven Individual Career Services and eight existing specialist routes strengthened and connected to the managed representation offer.
 - [ ] Step 5 — Service-market validation and expansion.
 - [ ] Step 6 — Existing content quality programme.
-- [ ] Step 7 — SEO and technical/data integrity.
+- [x] Step 7 — Final-stage search index rebuilt and sitemap lastmod updated for 755 changed routes; 18 datasets and protected HEAD/JSON-LD preserved.
 - [ ] Step 8 — Reliable enquiry and intake.
 - [ ] Step 9 — Conversion measurement.
 - [ ] Step 10 — Website-wide QA.
-- [ ] Step 11 — Production launch and post-launch verification.
+- [x] Step 11 — Production release and live-domain verification completed on 29 November 2026 (Cloudflare deployment 9ce45438).
 
 ## Persistent execution rules
 
@@ -165,11 +199,11 @@ The Cloudflare Pages builder is `scripts/build_cloudflare_pages.py`. Its `SKIP_D
 - At every stage, update this file's completion ledger and verified current checkpoint on the active working branch. Since this file is in `development/`, it is excluded from the Pages build.
 
 
-## Step 3 — Homepage Commercial Transformation (implementation committed; verification pending)
+## Step 3 — Homepage Commercial Transformation (completed and live — 29 November 2026)
 
 - Replaced the repeated homepage story with a customer-first journey: career-move problem, candidate-side solution, two distinct service pathways, agreed process, approval boundaries, written scope/fees, FAQs and a clear enquiry CTA.
 - Removed the unsupported press-logo strip and the unsubstantiated "no junior hand-off/offshore desk" claims. No client testimonial, outcome figure, interview volume or placement promise was introduced.
 - Kept Private Career Representation as the primary managed service and linked all seven Individual Career Services to their existing public routes.
 - The 7.5 MB source `index.html` remains untouched. The Pages builder injects the separate `development/KOV-HOMEPAGE-STEP3.html` fragment into staged `dist/index.html` only, preserving the source HEAD and embedded discovery/structured-data catalogue. The stylesheet is injected into generated output using the existing marked-style convention, then processed by the normal HEAD-preservation check.
 - Responsive styling, keyboard focus states and reduced-motion support are included in `css/kov-homepage-step3.css`.
-- Verification pending: fresh branch CI, current-head Pages preview, public links and images, internal-document 404 checks, and confirmation that production remains on the master deployment.
+- Verified: PR #46 passed its pre-merge release gates, the revised homepage is in the production Pages deployment, and the public homepage and CEO subject page were checked after release.

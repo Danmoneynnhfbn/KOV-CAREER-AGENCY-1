@@ -1,8 +1,18 @@
 # KOV commercial website restructuring: Phase 2 execution strategy
 
-**Updated:** 28 November 2026  
-**Working branch:** `kov-commercial-phase-2-customer-outcomes`  
-**Production baseline:** `master` at `de4240ecce259c8e7e711269798fcc894b339f71`
+**Updated:** 29 November 2026  
+**Release branch:** `master`  
+**Production commit:** `88fb7718ad2fbb7789845bb08a961efa98244ac4`
+
+## Production release completed — 29 November 2026
+
+PR #46 (site-wide commercial journeys and homepage transformation) and PR #47 (final-stage search indexing and sitemap lastmod updates) are merged into `master`. The production Cloudflare Pages deployment is `9ce45438-2027-4009-87ea-e7e411d140dd` and completed successfully on 29 November 2026.
+
+The deployed site retains the 1,424 existing sitemap URLs and the established commercial architecture: Private Career Representation plus seven Individual Career Services. It now renders 651 problem-led journeys and 755 total contextual page connections in the eligible published subject-page set. The sitemap lastmod was updated only for the 755 changed routes. Search content and the SEO page catalogue are built from final staged HTML after journey injection.
+
+The sitemap-level Google Search Console record still showed 1,424 submitted URLs, zero warnings/errors, and a last download date of 27 November when checked after release. A ten-URL URL Inspection sample was mixed (six indexed, two redirects, one unknown, one discovered but not indexed). This is not proof of universal recrawl/indexing, and the Google Search Console sitemap-level `indexed=0` field did not reconcile with the per-URL inspection results.
+
+The 610-route editorial review, reliable server-side enquiry intake, conversion measurement and exhaustive website-wide QA remain separate workstreams. The public contact journey continues to use the existing mailto handoff. Do not imply server-side lead persistence or promise Google indexing.
 
 ## Project outcome
 
@@ -177,7 +187,7 @@ Until the route, secrets, schema contract, privacy wording and end-to-end tests 
 
 ## Build, review and release controls
 
-Work is being done on the isolated branch `kov-commercial-phase-2-customer-outcomes`. Production remains on `master`; this work does not modify the live site until it is reviewed and merged.
+Phase 2 is merged and live on `master` (PR #46 and PR #47). Use a new isolated branch for subsequent work; do not treat the released Phase 2 branch as an open or unmerged change.
 
 Required checks before any production release:
 - Run `python3 scripts/build_cloudflare_pages.py`.

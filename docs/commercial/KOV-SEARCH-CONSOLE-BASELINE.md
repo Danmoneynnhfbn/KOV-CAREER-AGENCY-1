@@ -1,6 +1,6 @@
 # KOV Career Agency: Search Console baseline and search-intent alignment
 
-**Prepared:** 28 November 2026  
+**Prepared:** 29 November 2026 (original performance period retained; post-release inspection appended)  
 **Source:** Connected Google Search Console property `sc-domain:kovcareeragency.org`  
 **Period:** 25 August–25 November 2026 (last three complete months available at review time)
 
@@ -112,6 +112,26 @@ Do not mechanically insert these terms. The page should answer the searcher's re
 3. Use query/page pairs and the current audit to decide which specific subject pages deserve a different opening or a stronger contextual service handoff.
 4. Resolve the 610-page publication-status conflict described separately in the Phase 2 audit. Those pages visibly disclose staged/internal-planning status while the source coverage says published, sitemap=yes and their robots directives allow indexing. This is not a copywriting or keyword decision.
 5. Recheck the same Search Console window after changes; compare clicks, impressions, CTR and page/query alignment without promising rankings or leads.
+
+## Post-release crawl and indexing check — 29 November 2026
+
+The 29 November production release rebuilt the final staged search index and updated sitemap `lastmod` for 755 changed routes. The full sitemap still contains 1,424 public URLs.
+
+The connected Search Console property `sc-domain:kovcareeragency.org` returned the existing sitemap record as:
+- Submitted: 1,424 URLs
+- Warnings: 0
+- Errors: 0
+- Last downloaded: 27 November 2026 (before this deployment)
+
+A 10-URL URL Inspection sample returned:
+- 6 URLs: **Submitted and indexed**
+- 2 URLs: **Page with redirect**
+- 1 URL: **URL is unknown to Google**
+- 1 URL: **Discovered — currently not indexed**
+
+The six indexed sample URLs included the CEO role page, Energy/Mining/Oil and Gas industry page, resume/CV page, career documents page, career coaching page and career portfolio page. The Board Director hub was discovered but not indexed. The LinkedIn Profile Optimization URL was unknown to Google in this sample. The Career Positioning and Personal Career Website `.html` routes were reported as redirects to extensionless URLs.
+
+The sitemap-level response also returned `indexed=0`, which did not reconcile with the six per-URL “Submitted and indexed” results. Treat that aggregate field as unresolved, not as a site-wide indexed-page count. Google had not yet downloaded the post-release sitemap when this inspection was made. Deployment does not itself prove that Google has recrawled or indexed changed pages.
 
 ## Limitations
 
