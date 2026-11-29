@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +43,46 @@ COMPRESS_AS = {
     Path("data/taxonomy/verified-expanded-taxonomy.json"),
 }
 
+
+def install_kov_individual_service_system() -> None:
+    bundle = ROOT / "scripts" / "kov-service-system.bundle.tar.xz"
+    if not bundle.is_file():
+        raise SystemExit("The KOV Individual Career Services build bundle is missing.")
+    allowed = {
+        "scripts/build-individual-services.py",
+        "scripts/apply-kov-service-pathways.py",
+        "scripts/validate-individual-services.py",
+        "scripts/kov-individual-services.json.gz",
+        "assets/kov-service-catalogue.js",
+        "assets/kov-service-enquiry.js",
+        "css/kov-service-opportunity.css",
+    }
+    with tarfile.open(bundle, "r:xz") as archive:
+        members = archive.getmembers()
+        names = {member.name for member in members if member.isfile()}
+        if names != allowed or any(not member.isfile() for member in members):
+            raise SystemExit(f"Unexpected files in KOV service-system bundle: {sorted(names)}")
+        for member in members:
+            member_path = Path(member.name)
+            if member_path.is_absolute() or ".." in member_path.parts:
+                raise SystemExit(f"Unsafe path in KOV service-system bundle: {member.name}")
+        archive.extractall(path=ROOT, members=members, filter="data")
+
+
 def main() -> None:
+    install_kov_individual_service_system()
+    # Generate the 120-service directory, 113 new service pages and 12 hubs,
+    # then connect matching existing subject pages to the relevant service.
+    for build_script in (
+        "build-individual-services.py",
+        "apply-kov-service-pathways.py",
+        "validate-individual-services.py",
+    ):
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / build_script)],
+            cwd=str(ROOT),
+            check=True,
+        )
     subprocess.run([sys.executable, str(ROOT / "scripts" / "validate_sitemap.py")], cwd=str(ROOT), check=True)
     # Build the React homepage/header bundle from source before copying assets.
     npm = shutil.which("npm")

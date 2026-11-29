@@ -15,6 +15,7 @@ VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
 SEO_PAGE_GROUPS = {
     "": "KOV services and information",
     "services": "Core services",
+    "individual-services": "Individual Career Services",
     "markets": "Geography and markets",
     "roles": "Seniority and roles",
     "resources": "Proof and next steps",

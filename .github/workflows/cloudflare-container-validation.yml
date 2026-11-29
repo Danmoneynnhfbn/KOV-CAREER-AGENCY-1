@@ -78,6 +78,20 @@ jobs:
           curl --fail --silent http://127.0.0.1:8000/ | grep -Eiq '<html|<!doctype'
           curl --fail --silent http://127.0.0.1:8000/api/v1/status
 
+
+      - name: Smoke-test KOV Individual Career Services
+        run: |
+          curl --fail --silent --show-error --compressed http://127.0.0.1:8000/individual-services/ |
+            grep -q "Find the specific career work"
+          curl --fail --silent --show-error --compressed http://127.0.0.1:8000/individual-services/career-strategy-positioning/ |
+            grep -q "Career Strategy"
+          curl --fail --silent --show-error --compressed http://127.0.0.1:8000/individual-services/professional-positioning-intelligence-assessment/ |
+            grep -q "Professional Positioning Intelligence Assessment"
+          curl --fail --silent --show-error --compressed http://127.0.0.1:8000/roles/ceo/ |
+            grep -q "data-kov-contextual-service-handoff"
+          curl --fail --silent --show-error --compressed "http://127.0.0.1:8000/contact.html?inquiry=individual-service&service_id=KOV-S002&service=Professional%20Positioning%20Intelligence%20Assessment" |
+            grep -q "kov-service-enquiry.js"
+
       - name: Smoke-test generated taxonomy endpoints
         run: |
           curl --fail --silent --show-error --compressed http://127.0.0.1:8000/data/seo-entity-datasets.jsonld --output /tmp/seo-entities.jsonld
