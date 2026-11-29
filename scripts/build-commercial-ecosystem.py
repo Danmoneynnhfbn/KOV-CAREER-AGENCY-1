@@ -15,7 +15,7 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote_plus, urljoin, urlsplit
 
 BASE_URL = "https://www.kovcareeragency.org"
 MARKER = 'data-kov-ecosystem="v1"'
@@ -266,32 +266,387 @@ def candidate_links(route: str, row: dict[str, str], pages: dict[str, dict[str, 
 
     return links[:3]
 
+
+def plain_text(markup: str) -> str:
+    value = re.sub(r"<[^>]+>", " ", markup or "")
+    value = html.unescape(value)
+    return re.sub(r"\s+", " ", value).strip()
+
+def page_h1(document: str) -> str:
+    match = re.search(r"<h1\b[^>]*>(.*?)</h1\s*>", document, flags=re.I | re.S)
+    return plain_text(match.group(1)) if match else ""
+
+def clean_topic(value: str, limit: int = 140) -> str:
+    value = re.sub(r"[\r\n\t]+", " ", html.unescape(value or ""))
+    value = re.sub(r"\s+", " ", value).strip(" .|—-")
+    return value[:limit].rstrip(" .|—-")
+
+def slug_label(slug: str) -> str:
+    acronyms = {
+        "ceo": "CEO", "cfo": "CFO", "cio": "CIO", "ciso": "CISO",
+        "cto": "CTO", "cmo": "CMO", "coo": "COO", "chro": "CHRO",
+        "vp": "VP", "hr": "HR", "ai": "AI", "it": "IT", "uk": "UK",
+        "usa": "U.S.", "us": "U.S.", "uae": "UAE", "eu": "EU",
+        "3pl": "3PL",
+    }
+    words = [word for word in re.split(r"[-_\s]+", re.sub(r"\.html$", "", slug or "")) if word]
+    return " ".join(acronyms.get(word.lower(), word.capitalize()) for word in words)
+
+def route_topic(route: str, row: dict[str, str], document: str) -> str:
+    h1 = page_h1(document)
+    title = clean_topic(row.get("title", ""))
+    if h1 and not re.search(r"\b(?:public research draft|staging preview)\b", h1, re.I):
+        return clean_topic(h1)
+    return title or slug_label(route.strip("/").split("/")[-1])
+
+def role_context(route: str, row: dict[str, str], document: str) -> tuple[str, str]:
+    parts = [part for part in route.strip("/").split("/") if part]
+    source = page_h1(document) or clean_topic(row.get("title", ""))
+    match = re.match(r"(.+?)\s+career representation\s+in\s+(.+?)\s*[.!]?$", source, re.I)
+    if not match:
+        match = re.match(r"(.+?)\s+career support\s+in\s+(.+?)\s*[.!]?$", source, re.I)
+    role, industry = (clean_topic(match.group(1)), clean_topic(match.group(2))) if match else ("", "")
+    if len(parts) >= 2 and parts[0] == "roles":
+        role = role or slug_label(parts[1])
+        if not industry and len(parts) >= 3 and parts[-1].endswith(".html"):
+            industry = slug_label(parts[-1])
+    return role or "senior professional", industry or "the relevant sector"
+
+def role_evidence(role: str) -> list[str]:
+    text = role.lower()
+    if any(term in text for term in ("board", "non-executive", "chair")):
+        return [
+            "Separate executive operating responsibility from board or oversight contribution.",
+            "Identify governance, committee, risk, strategy and stakeholder evidence you can substantiate.",
+            "Clarify the board mandate, organization type and time commitment that would fit.",
+        ]
+    if any(term in text for term in ("chief executive", "ceo", "managing director", "managing partner", "president")):
+        return [
+            "Make the enterprise or business-unit mandate, reporting relationship and decision authority clear.",
+            "Connect the operating context, leadership scale and transformation work to verifiable outcomes.",
+            "Distinguish your own decisions from collective results and organization-wide performance.",
+        ]
+    if any(term in text for term in ("chief financial", "cfo", "finance", "accounting", "treasury")):
+        return [
+            "Clarify the financial remit: reporting, planning, controls, capital, investment or business partnering where applicable.",
+            "Show the decisions you owned or supported and the stakeholders involved.",
+            "Use accurate measures and explain the period, scope and your contribution to each outcome.",
+        ]
+    if any(term in text for term in ("technology", "cio", "cto", "ciso", "data", "cyber", "product", "engineering")):
+        return [
+            "Describe the systems, products, platforms or technical remit you actually led.",
+            "Show delivery scope, governance, risk ownership and cross-functional decision-making where relevant.",
+            "Separate technical depth from management scope and substantiate the outcomes you claim.",
+        ]
+    if any(term in text for term in ("people", "human resources", "chro", "hr", "talent", "learning")):
+        return [
+            "Clarify workforce, culture, organization-design or talent responsibilities that formed part of your remit.",
+            "Show how your work connected to business priorities and stakeholder decisions.",
+            "Distinguish programmes you led from outcomes owned by the wider organization.",
+        ]
+    if any(term in text for term in ("sales", "revenue", "marketing", "growth", "business development", "commercial")):
+        return [
+            "Define the customers, markets, channels or commercial responsibilities covered by your role.",
+            "Connect strategy and execution to outcomes that can be attributed to your contribution.",
+            "Explain the team, budget, partner or regional scope behind the results.",
+        ]
+    if any(term in text for term in ("operations", "supply chain", "procurement", "logistics", "manufacturing")):
+        return [
+            "Set out the operational remit, service or delivery model and constraints you were accountable for.",
+            "Describe the scale of teams, locations, assets, suppliers or programmes where relevant.",
+            "Use verified evidence of quality, reliability, cost, safety or delivery outcomes where applicable.",
+        ]
+    return [
+        "Define the functional remit, decision rights and level of accountability you actually held.",
+        "Connect projects, teams, customers, budgets or specialist work to the target role's stated requirements.",
+        "Separate direct experience from transferable experience and support both with evidence.",
+    ]
+
+def service_specs(keys: list[str]) -> list[str]:
+    key_to_route = {
+        "representation": SERVICE_URLS["representation"],
+        "positioning": SERVICE_URLS["positioning"],
+        "resume": SERVICE_URLS["resume"],
+        "linkedin": SERVICE_URLS["linkedin"],
+        "documents": SERVICE_URLS["documents"],
+        "portfolio": SERVICE_URLS["portfolio"],
+        "website": SERVICE_URLS["website"],
+        "coaching": SERVICE_URLS["coaching"],
+    }
+    seen = set()
+    result = []
+    for key in keys:
+        target = key_to_route.get(key)
+        if target and target not in seen:
+            seen.add(target)
+            result.append(target)
+    return result[:3]
+
+def resource_service(row: dict[str, str], document: str) -> str | None:
+    title = " ".join((row.get("path", ""), row.get("title", ""), page_h1(document))).lower()
+    rules = [
+        (r"linkedin", "linkedin"),
+        (r"resume|\bcv\b|curriculum vitae", "resume"),
+        (r"portfolio|work sample|project evidence", "portfolio"),
+        (r"personal career website|professional website|career website", "website"),
+        (r"interview|assessment centre|structured interview|offer discussion|career coaching|salary|compensation|negotiat", "coaching"),
+        (r"cover letter|biograph|leadership summary|career document|board cv|director biography", "documents"),
+        (r"confidential consultation|request.*representation|career representation|reverse recruit|executive job search|candidate success|private search|case stud|anonymous executive review", "representation"),
+        (r"career transition|career change|role change|transferable|market|country|mobility|cross-border|relocation|job search|career direction|positioning|executive career outcome|career readiness", "positioning"),
+    ]
+    for pattern, key in rules:
+        if re.search(pattern, title, re.I):
+            return key
+    return None
+
+def enquiry_href(service_key: str, topic: str) -> str:
+    safe_topic = quote_plus(clean_topic(topic, 120))
+    return f"/contact.html?service={service_key}&amp;topic={safe_topic}"
+
+def page_journey(route: str, row: dict[str, str], document: str) -> dict[str, object] | None:
+    family = row.get("page_family", "")
+    if family == "Role/occupation subject":
+        role, industry = role_context(route, row, document)
+        role_text = role.lower()
+        if any(term in role_text for term in ("board", "non-executive", "chair")):
+            keys, primary, focus = ["documents", "resume"], "documents", "governance, oversight and board-facing evidence"
+        elif any(term in role_text for term in ("chief", "ceo", "cfo", "cio", "cto", "ciso", "chro", "cmo", "coo", "managing director", "managing partner")):
+            keys, primary, focus = ["positioning", "resume", "linkedin"], "mandate, decision authority and attributable leadership outcomes"
+        else:
+            keys, primary, focus = ["positioning", "resume"], "functional scope, relevant evidence and the next level of responsibility"
+        return {
+            "eyebrow": f"ROLE- AND INDUSTRY-SPECIFIC CAREER DECISION · {role} · {industry}",
+            "heading": f"Make your {role} experience relevant to {industry} opportunities",
+            "problem": (
+                f"For a {role} move in {industry}, a title alone does not show the mandate you held. "
+                f"A decision-maker needs to understand your {focus}, the context in which you worked and "
+                "the outcomes you can support with accurate evidence."
+            ),
+            "checks": role_evidence(role) + [
+                f"Explain how your experience relates to the operating context of {industry}, without assuming every employer has the same structure."
+            ],
+            "keys": keys, "primary": primary, "topic": f"{role} career positioning in {industry}",
+            "cta": f"Discuss your {role} career direction", "managed": True,
+        }
+
+    if family == "Industry subject":
+        topic = route_topic(route, row, document)
+        industry = clean_topic(topic.replace("Careers and Representation", "").replace("Career representation across", ""))
+        return {
+            "eyebrow": f"INDUSTRY-SPECIFIC CAREER POSITIONING · {industry}",
+            "heading": f"Show how your experience fits the work in {industry}",
+            "problem": (
+                f"The challenge is not simply saying that you have worked in {industry}. "
+                "It is showing which parts of your experience match the specific organization's operating model, "
+                "role mandate and decision context."
+            ),
+            "checks": [
+                f"Identify the subsector, value-chain area or operating environment within {industry} that you know directly.",
+                "Connect your remit to the projects, customers, assets, services, teams or decisions you actually handled.",
+                "Separate direct experience from adjacent or transferable experience and support each with evidence.",
+            ],
+            "keys": ["positioning", "resume"], "primary": "positioning",
+            "topic": f"career positioning in {industry}", "cta": f"Discuss your career direction in {industry}",
+            "managed": True,
+        }
+
+    if family == "Geography/market subject":
+        title = clean_topic(row.get("title", ""))
+        match = re.search(r"(?:career support|job search|career move|market research guide|career market)\s+(?:in|for|to)\s+(.+?)(?:\s*[|—-]\s*KOV.*)?$", title, re.I)
+        topic = route_topic(route, row, document)
+        market = clean_topic(match.group(1)) if match else clean_topic(re.sub(r"^(?:Executive\s+)?(?:Career Support|Job Search Support|Job Search)\s+", "", topic, flags=re.I))
+        if not market or market.lower() in {"your market", "countries we serve"}:
+            market = "the markets you are considering"
+        return {
+            "eyebrow": f"MARKET-SPECIFIC CAREER PLANNING · {market}",
+            "heading": f"Turn {market} market research into a practical career decision",
+            "problem": (
+                f"A search involving {market} needs more than a destination name. "
+                "Role scope, employer type, location, working arrangements, relocation preferences and timing "
+                "can change whether a move is practical for you."
+            ),
+            "checks": [
+                "Define target roles and employer types rather than relying on a country or city name alone.",
+                "Separate remote, local and relocation preferences, and identify the practical questions that need confirmation.",
+                "Check current employer requirements and work-authorisation rules with the relevant official or qualified sources; KOV does not provide immigration or legal advice.",
+            ],
+            "keys": ["positioning", "resume"], "primary": "positioning",
+            "topic": f"career planning for {market}", "cta": f"Discuss your {market} career plan",
+            "managed": True,
+        }
+
+    if family == "Career resource/research":
+        key = resource_service(row, document)
+        if not key:
+            return None
+        topic = route_topic(route, row, document)
+        messages = {
+            "resume": (
+                "Make the document answer the reader's question",
+                f"This topic matters when your resume or CV needs to make the right evidence visible for {topic}. The document should reflect verified facts, the intended reader and the opportunity you are considering.",
+                [
+                    "Confirm the document's audience and purpose before changing its structure.",
+                    "Prioritise responsibilities, decisions and outcomes that you can substantiate.",
+                    "Check titles, dates, qualifications and measures for accuracy and consistency.",
+                ],
+            ),
+            "linkedin": (
+                "Make your professional profile tell one coherent story",
+                f"The issue behind {topic} is whether a reader can understand your professional focus, verified experience and intended direction from the public profile.",
+                [
+                    "Align the headline and About section with the work you actually do.",
+                    "Make selected Experience entries explain scope and contribution rather than repeat a task list.",
+                    "Use relevant terminology accurately; do not add skills or claims that are not yours.",
+                ],
+            ),
+            "portfolio": (
+                "Show the work and your contribution clearly",
+                f"For {topic}, a collection of projects is useful only when a reader can understand the context, your role, the work you can share and the evidence of contribution.",
+                [
+                    "Select work that is relevant to the intended audience and permitted to be shared.",
+                    "Explain the brief, your own contribution and the outcome without exposing confidential material.",
+                    "Choose a structure that lets a reader find the strongest evidence quickly.",
+                ],
+            ),
+            "website": (
+                "Give your professional story a clear online home",
+                f"The {topic} question is not just how a page looks. It is whether the right audience can understand your work, verify the evidence you choose to publish and find a clear next step.",
+                [
+                    "Set the audience and purpose before choosing pages or visual features.",
+                    "Use approved biography, experience, selected work and contact details.",
+                    "Agree ownership, domain, hosting, maintenance and content responsibilities before build work.",
+                ],
+            ),
+            "documents": (
+                "Prepare a document for its actual reader and use",
+                f"For {topic}, a supporting document should answer a specific question for its intended reader, not repeat a long CV or make unsupported claims.",
+                [
+                    "Clarify the audience, decision and format the document needs to support.",
+                    "Use client-confirmed facts, scope and examples.",
+                    "Agree the document type, review rounds and final formats before work begins.",
+                ],
+            ),
+            "coaching": (
+                "Prepare for the decision or conversation ahead",
+                f"The practical value of {topic} is in helping you prepare for a real decision, interview or career conversation using your own evidence rather than memorised claims.",
+                [
+                    "Define the decision or conversation and what you need to achieve.",
+                    "Select examples that show your judgement, actions and attributable outcomes.",
+                    "Practise clear, honest responses and identify questions you still need to ask.",
+                ],
+            ),
+            "positioning": (
+                "Turn this guidance into a clear next career move",
+                f"The question behind {topic} is how to turn information into a decision about your target role, market or direction, and then explain why your experience fits.",
+                [
+                    "Name the role, market or career direction you are actually considering.",
+                    "Map relevant experience and transferable evidence to that objective.",
+                    "Identify gaps, assumptions and the next action that can be checked.",
+                ],
+            ),
+            "representation": (
+                "Move from research to a properly scoped candidate-side search",
+                f"For a professional considering {topic}, the next challenge may be identifying suitable organizations, clarifying fit and deciding whether an agreed, confidential outreach process is appropriate.",
+                [
+                    "Define the target role, organization type, geography and constraints.",
+                    "Check that your experience and supporting documents are ready for the intended audience.",
+                    "Agree the target list, outreach permissions, responsibilities and scope before any contact is made.",
+                ],
+            ),
+        }
+        heading, problem, checks = messages[key]
+        secondary = {
+            "resume": ["positioning"], "linkedin": ["positioning"],
+            "portfolio": ["website"], "website": ["portfolio"],
+            "documents": ["resume"], "coaching": ["positioning"],
+            "positioning": ["resume"], "representation": ["positioning"],
+        }.get(key, [])
+        return {
+            "eyebrow": f"APPLY THIS GUIDANCE · {topic}", "heading": heading,
+            "problem": problem, "checks": checks, "keys": [key] + secondary,
+            "primary": key, "topic": topic, "cta": f"Discuss the next step for {topic}",
+            "managed": key == "representation",
+        }
+    return None
+
+def service_specs(keys: list[str]) -> list[str]:
+    key_to_route = {key: route for key, route in SERVICE_URLS.items()}
+    seen, result = set(), []
+    for key in keys:
+        target = key_to_route.get(key)
+        if target and target not in seen:
+            seen.add(target)
+            result.append(target)
+    return result[:3]
+
+def enquiry_href(service_key: str, topic: str) -> str:
+    return f"/contact.html?service={service_key}&amp;topic={quote_plus(clean_topic(topic, 120))}"
+
+def build_service_card(target: str, topic: str) -> str:
+    label, description = SERVICE_COPY[target]
+    key = next((name for name, value in SERVICE_URLS.items() if value == target), "positioning")
+    return (
+        '<li class="kov-ecosystem-service-card"><div class="kov-ecosystem-service-card__body">'
+        '<h3><a href="' + html.escape(target, quote=True) + '">' + html.escape(label) + '</a></h3>'
+        '<p>' + html.escape(description) + '</p></div>'
+        '<a class="kov-ecosystem-service-card__action" href="' + enquiry_href(key, topic) + '">Ask about this service</a></li>'
+    )
+
 def build_section(route: str, row: dict[str, str], links: list[tuple[str, str]],
-                  pages: dict[str, dict[str, str]]) -> str:
+                  pages: dict[str, dict[str, str]], document: str) -> str:
+    journey = page_journey(route, row, document)
+    if journey:
+        topic = clean_topic(str(journey["topic"]), 120)
+        cards = "".join(build_service_card(target, topic) for target in service_specs(list(journey["keys"])))
+        primary_href = enquiry_href(str(journey["primary"]), topic)
+        related = []
+        for target, description in links:
+            if target in SERVICE_URLS.values():
+                continue
+            related.append(
+                '<li class="kov-ecosystem-related-card"><a href="' + html.escape(target, quote=True) + '">'
+                '<span class="kov-ecosystem-related-card__title">' + html.escape(title_for(target, pages)) + '</span>'
+                '<span class="kov-ecosystem-related-card__description">' + html.escape(description) + '</span></a></li>'
+            )
+        managed = '<a class="kov-ecosystem-journey__secondary" href="/services.html">Explore the separate Private Career Representation service</a>' if journey.get("managed") else ""
+        checks = "".join('<li>' + html.escape(str(item)) + '</li>' for item in list(journey["checks"]))
+        return (
+            '<section class="kov-ecosystem-journey kov-ecosystem-journey--problem-led" ' + MARKER
+            + ' data-kov-journey-family="' + html.escape(str(row.get("page_family", "")), quote=True)
+            + '" aria-labelledby="kov-ecosystem-title">'
+            '<div class="kov-ecosystem-journey__intro"><p class="kov-ecosystem-journey__eyebrow">'
+            + html.escape(str(journey["eyebrow"])) + '</p><h2 id="kov-ecosystem-title">'
+            + html.escape(str(journey["heading"])) + '</h2><p>' + html.escape(str(journey["problem"])) + '</p></div>'
+            '<div class="kov-ecosystem-decision"><h3>Before you choose your next step</h3><ul>' + checks + '</ul></div>'
+            '<div class="kov-ecosystem-services"><h3>Relevant KOV support</h3>'
+            '<p>These are separate services. The right scope depends on your objective and the work agreed with KOV.</p>'
+            '<ul class="kov-ecosystem-services__grid">' + cards + '</ul></div>'
+            '<div class="kov-ecosystem-journey__cta"><div><h3>' + html.escape(str(journey["cta"])) + '</h3>'
+            '<p>Share the role, market or career question you are considering. You do not need to attach a CV or include confidential details for an initial enquiry.</p></div>'
+            '<div class="kov-ecosystem-journey__actions"><a class="kov-ecosystem-journey__primary" href="' + primary_href + '">Discuss this with KOV</a>'
+            + managed + '</div></div>'
+            + ('<nav class="kov-ecosystem-related" aria-label="Related subject guides"><h3>Continue exploring</h3><ul>'
+               + "".join(related[:2]) + '</ul></nav>' if related else '')
+            + '</section>'
+        )
+
     family = row.get("page_family", "")
     heading, intro = FAMILY_COPY.get(family, ("Related KOV pages", "Continue with related career information and services."))
     cards = []
     for target, description in links:
         label = title_for(target, pages)
         cards.append(
-            '<li class="kov-ecosystem-card">'
-            '<a class="kov-ecosystem-card__link" href="' + html.escape(target, quote=True) + '">'
+            '<li class="kov-ecosystem-card"><a class="kov-ecosystem-card__link" href="' + html.escape(target, quote=True) + '">'
             '<span class="kov-ecosystem-card__title">' + html.escape(label) + '</span>'
             '<span class="kov-ecosystem-card__description">' + html.escape(description) + '</span>'
-            '<span class="kov-ecosystem-card__action">Explore this page</span>'
-            '</a></li>'
+            '<span class="kov-ecosystem-card__action">Explore this page</span></a></li>'
         )
     return (
         '<section class="kov-ecosystem-journey" ' + MARKER + ' aria-labelledby="kov-ecosystem-title">'
-        '<div class="kov-ecosystem-journey__intro">'
-        '<p class="kov-ecosystem-journey__eyebrow">RELATED CAREER PATHWAYS</p>'
-        '<h2 id="kov-ecosystem-title">' + html.escape(heading) + '</h2>'
-        '<p>' + html.escape(intro) + '</p>'
-        '</div><nav aria-label="Related career pathways"><ul class="kov-ecosystem-journey__grid">'
-        + "".join(cards) +
-        '</ul></nav></section>'
+        '<div class="kov-ecosystem-journey__intro"><p class="kov-ecosystem-journey__eyebrow">RELATED CAREER PATHWAYS</p>'
+        '<h2 id="kov-ecosystem-title">' + html.escape(heading) + '</h2><p>' + html.escape(intro) + '</p></div>'
+        '<nav aria-label="Related career pathways"><ul class="kov-ecosystem-journey__grid">' + "".join(cards) + '</ul></nav></section>'
     )
-
 def inject_style(html_doc: str) -> str:
     # Keep generated styling in HEAD and mark only this new stylesheet so the
     # preservation check can distinguish it from existing site-wide styles.
@@ -303,25 +658,21 @@ def inject_style(html_doc: str) -> str:
     return html_doc
 
 def inject_section(html_doc: str, section: str) -> str:
-    pattern = re.compile(
-        r'(?m)^[ \t]*<section\b(?=[^>]*' + MARKER + r')[^>]*>.*?</section>[ \t]*(?:\r?\n|$)',
+    # Replace the generated block on every build so output remains idempotent.
+    html_doc = re.sub(
+        r'<section\b(?=[^>]*' + MARKER + r')[^>]*>.*?</section>',
+        "",
+        html_doc,
+        count=1,
         flags=re.I | re.S,
     )
-    html_doc = pattern.sub("", html_doc)
-
-    # Insert on its own line while retaining the original indentation for
-    # the closing container tag. This makes the operation byte-reversible.
-    match = re.search(r'(?m)^([ \t]*)</main\s*>', html_doc, flags=re.I)
+    match = re.search(r"</main\s*>", html_doc, flags=re.I)
     if match:
-        indent = match.group(1)
-        position = match.start()
-        return html_doc[:position] + indent + section + "\n" + html_doc[position:]
-
-    match = re.search(r'(?m)^([ \t]*)<footer\b', html_doc, flags=re.I)
+        return html_doc[:match.start()] + section + html_doc[match.start():]
+    # A small number of legacy FAQ/resource pages do not yet expose <main>.
+    match = re.search(r"<footer\b", html_doc, flags=re.I)
     if match:
-        indent = match.group(1)
-        position = match.start()
-        return html_doc[:position] + indent + section + "\n" + html_doc[position:]
+        return html_doc[:match.start()] + section + html_doc[match.start():]
     return html_doc
 
 def main() -> None:
@@ -429,7 +780,7 @@ def main() -> None:
             skipped["relationships_already_present_in_body"] += 1
             continue
 
-        section = build_section(route, row, links, pages)
+        section = build_section(route, row, links, pages, document)
         document = inject_style(document)
         document = inject_section(document, section)
         file_path.write_text(document, encoding="utf-8")
