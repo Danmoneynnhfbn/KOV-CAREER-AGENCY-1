@@ -101,6 +101,35 @@ def load_sitemap(path: Path) -> set[str]:
         raise SystemExit("The sitemap contained no public URLs.")
     return routes
 
+def update_sitemap_lastmod(path: Path, changed_routes: set[str]) -> int:
+    """Set lastmod on only the routes whose staged HTML was changed in this build."""
+    if not changed_routes:
+        return 0
+    namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    ET.register_namespace("", namespace)
+    parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+    tree = ET.parse(path, parser=parser)
+    root = tree.getroot()
+    updated = 0
+    for url_node in root.findall(f"{{{namespace}}}url"):
+        loc = url_node.find(f"{{{namespace}}}loc")
+        if loc is None or not loc.text:
+            continue
+        route = norm_route(urlsplit(loc.text.strip()).path)
+        if route not in changed_routes:
+            continue
+        lastmod = url_node.find(f"{{{namespace}}}lastmod")
+        if lastmod is None:
+            lastmod = ET.SubElement(url_node, f"{{{namespace}}}lastmod")
+        lastmod.text = "2026-11-29"
+        updated += 1
+    if updated != len(changed_routes):
+        raise SystemExit(
+            f"Sitemap lastmod reconciliation failed: updated {updated} of {len(changed_routes)} changed routes."
+        )
+    tree.write(path, encoding="UTF-8", xml_declaration=True)
+    return updated
+
 def load_page_map(path: Path) -> dict[str, dict[str, str]]:
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         rows = csv.DictReader(handle)
@@ -702,6 +731,7 @@ def main() -> None:
     counts = Counter()
     journey_counts = Counter()
     injected = 0
+    updated_routes: set[str] = set()
     skipped = Counter()
     for route, row in pages.items():
         if route not in public_routes:
@@ -792,11 +822,15 @@ def main() -> None:
         document = inject_style(document)
         document = inject_section(document, section)
         file_path.write_text(document, encoding="utf-8")
+        updated_routes.add(route)
         injected += 1
         counts[family] += 1
         if journey:
             journey_counts[family] += 1
 
+    sitemap_output = output / "sitemap.xml"
+    sitemap_updated = update_sitemap_lastmod(sitemap_output, updated_routes)
+    print("Sitemap lastmod refreshed for changed pages:", sitemap_updated)
     print("KOV page-specific commercial journeys built.")
     print("Published sitemap routes:", len(public_routes))
     print("Mapped commercial routes:", len(pages))

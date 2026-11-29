@@ -1,3 +1,4 @@
+import argparse
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -7,9 +8,6 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-SITEMAP = ROOT / "sitemap.xml"
-OUTPUT = ROOT / "assets" / "site-search-index.js"
-CONTENT_OUTPUT = ROOT / "assets" / "site-search-content.js"
 SKIPPED_TAGS = {"script", "style", "noscript", "template", "svg"}
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 SEO_PAGE_GROUPS = {
@@ -129,15 +127,15 @@ def is_search_eligible(html_source, page_name):
     return True
 
 
-def build_index():
-    sitemap = ET.parse(SITEMAP).getroot()
+def build_index(root: Path = ROOT):
+    sitemap = ET.parse(root / "sitemap.xml").getroot()
     namespace = {"site": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     content = {}
     seo_pages = []
 
     for location in sitemap.findall("site:url/site:loc", namespace):
         page_name = local_page(location.text or "")
-        page_path = ROOT / page_name
+        page_path = root / page_name
         if not page_path.is_file():
             continue
         source = page_path.read_text(encoding="utf-8-sig")
@@ -158,13 +156,17 @@ def build_index():
                 "category": category,
             })
 
-    CONTENT_OUTPUT.write_text(
+    assets = root / "assets"
+    assets.mkdir(parents=True, exist_ok=True)
+    content_output = assets / "site-search-content.js"
+    index_output = assets / "site-search-index.js"
+    content_output.write_text(
         "window.kovSiteSearchContent = "
         + json.dumps(content, ensure_ascii=True, separators=(",", ":"))
         + ";\n",
         encoding="utf-8",
     )
-    OUTPUT.write_text(
+    index_output.write_text(
         "window.kovSeoPageCatalog = "
         + json.dumps(seo_pages, ensure_ascii=True, separators=(",", ":"))
         + ";\n",
@@ -172,9 +174,22 @@ def build_index():
     )
     print(
         f"Indexed visible text for {len(content)} sitemap pages and "
-        f"{len(seo_pages)} clustered landing pages into {OUTPUT.relative_to(ROOT)}"
+        f"{len(seo_pages)} clustered landing pages into {content_output.relative_to(root)} "
+        f"and {index_output.relative_to(root)}"
     )
 
 
+def main():
+    parser = argparse.ArgumentParser(description="Build the KOV website search index.")
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=ROOT,
+        help="Site root to index (the source repository or staged publication directory).",
+    )
+    args = parser.parse_args()
+    build_index(args.root.resolve())
+
+
 if __name__ == "__main__":
-    build_index()
+    main()
