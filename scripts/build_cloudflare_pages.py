@@ -74,10 +74,18 @@ def main() -> None:
         if rel.parts[0] == "directory" and rel.as_posix() not in PUBLIC_STAGING_PAGES:
             skipped += 1
             continue
+        # Internal project documentation is never part of the public Pages site.
+        if rel.parts[0] == "docs":
+            skipped += 1
+            continue
         if any(part in SKIP_DIRS for part in rel.parts):
             skipped += 1
             continue
         if rel.parts[0].startswith(".") or source.name in SKIP_ROOT_FILES:
+            skipped += 1
+            continue
+        # Markdown and reStructuredText are repository documentation, not public site pages.
+        if source.suffix.lower() in {".md", ".mdx", ".markdown", ".rst"}:
             skipped += 1
             continue
         if source.suffix in {".pyc", ".pem", ".key", ".env", ".sqlite", ".db"}:
@@ -135,6 +143,65 @@ def main() -> None:
             )
             destination.write_text(html, encoding="utf-8")
         copied += 1
+
+    # Replace the staged homepage body from a private development fragment.
+    # The large source index.html, its original HEAD and embedded discovery data
+    # remain unchanged; this transformation affects only dist/index.html.
+    homepage_output = OUT / "index.html"
+    homepage_fragment = ROOT / "development" / "KOV-HOMEPAGE-STEP3.html"
+    if not homepage_output.is_file() or not homepage_fragment.is_file():
+        raise SystemExit("Step 3 homepage source or output fragment is missing.")
+    homepage_html = homepage_output.read_text(encoding="utf-8")
+    main_open = list(re.finditer(r"<main\b[^>]*>", homepage_html, re.I))
+    main_close = list(re.finditer(r"</main\s*>", homepage_html, re.I))
+    if len(main_open) != 1 or len(main_close) != 1 or main_close[0].start() <= main_open[0].end():
+        raise SystemExit("Step 3 homepage injection expected exactly one balanced main element.")
+    homepage_fragment_html = homepage_fragment.read_text(encoding="utf-8").strip()
+    if len(re.findall(r"<h1\b", homepage_fragment_html, re.I)) != 1:
+        raise SystemExit("Step 3 homepage fragment must contain exactly one H1.")
+    if len(re.findall(r"<section\b", homepage_fragment_html, re.I)) != 9:
+        raise SystemExit("Step 3 homepage fragment must contain nine approved sections.")
+    homepage_html = (
+        homepage_html[:main_open[0].end()]
+        + "\n"
+        + homepage_fragment_html
+        + "\n"
+        + homepage_html[main_close[0].start():]
+    )
+    homepage_style = '<link rel="stylesheet" href="/css/kov-homepage-step3.css?v=1" data-kov-ecosystem-style>'
+    if "kov-homepage-step3.css" not in homepage_html:
+        head_close = list(re.finditer(r"</head\s*>", homepage_html, re.I))
+        if len(head_close) != 1:
+            raise SystemExit("Step 3 homepage stylesheet injection expected exactly one HEAD close tag.")
+        homepage_html = (
+            homepage_html[:head_close[0].start()]
+            + homepage_style
+            + "\n"
+            + homepage_html[head_close[0].start():]
+        )
+    homepage_output.write_text(homepage_html, encoding="utf-8")
+    print("Applied Step 3 customer-first homepage fragment in Cloudflare Pages output.")
+
+
+    # Connect published role, industry, market, resource and service pages with
+    # contextual static links. The builder changes dist only, not source HTML or HEAD metadata.
+    ecosystem_builder = ROOT / "scripts" / "build-commercial-ecosystem.py"
+    subprocess.run(
+        [sys.executable, str(ecosystem_builder), "--source-root", str(ROOT), "--output-root", str(OUT)],
+        cwd=str(ROOT),
+        check=True,
+    )
+
+    # Fail closed if private/internal documentation enters the deployable output.
+    if (OUT / "docs").exists():
+        raise SystemExit("Internal docs/ directory must not be included in Cloudflare Pages output.")
+    public_document_files = [
+        path for path in OUT.rglob("*")
+        if path.is_file() and path.suffix.lower() in {".md", ".mdx", ".markdown", ".rst"}
+    ]
+    if public_document_files:
+        examples = ", ".join(str(path.relative_to(OUT)) for path in public_document_files[:10])
+        raise SystemExit(f"Repository documentation must not be public Pages assets: {examples}")
 
     # Generate the 18-category JSON-LD against the staged Cloudflare output.
     # The generator reads source catalogues from ROOT but writes only into OUT.

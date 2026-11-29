@@ -1,0 +1,139 @@
+
+/* Step 3 customer-first homepage styling. Isolated from every other page. */
+.kov-homepage .kov-step3-home{--s3-ink:#17313b;--s3-blue:#2f6582;--s3-orange:#c75d2d;--s3-muted:#586d73;--s3-line:#dce6e1;color:var(--s3-ink);background:#fff;overflow:clip}
+.kov-homepage .kov-step3-home *,.kov-homepage .kov-step3-home *:before,.kov-homepage .kov-step3-home *:after{box-sizing:border-box}
+.kov-homepage .kov-step3-shell{width:min(86rem,calc(100% - 2.6rem));margin-inline:auto}
+.kov-homepage .kov-step3-eyebrow{margin:0;color:var(--s3-blue);font-size:.68rem;font-weight:800;letter-spacing:.17em;line-height:1.5;text-transform:uppercase}
+.kov-homepage .kov-step3-hero{position:relative;border-bottom:1px solid var(--s3-line);background:linear-gradient(115deg,#fbfcfa 0%,#f8faf8 56%,#edf3ef 100%)}
+.kov-homepage .kov-step3-hero:before{position:absolute;top:-10rem;right:-10rem;width:34rem;height:34rem;border:1px solid rgb(47 101 130 / 12%);border-radius:50%;content:"";pointer-events:none}
+.kov-homepage .kov-step3-hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(19rem,.82fr);align-items:center;gap:clamp(2.5rem,6vw,6rem);padding-block:clamp(4.25rem,8vw,7.25rem)}
+.kov-homepage .kov-step3-hero-copy{min-width:0;max-width:54rem}
+.kov-homepage .kov-step3-hero h1{max-width:13ch;margin:1.4rem 0 0;color:var(--s3-ink);font-family:var(--kov-serif,Georgia,serif);font-size:clamp(3.35rem,6.65vw,6.45rem);font-weight:500;letter-spacing:-.058em;line-height:.96;text-wrap:balance}
+.kov-homepage .kov-step3-lead{max-width:43rem;margin:1.7rem 0 0;color:var(--s3-muted);font-size:clamp(1rem,1.3vw,1.13rem);line-height:1.78}
+.kov-homepage .kov-step3-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.35rem;margin-top:1.8rem}
+.kov-homepage .kov-step3-button{display:inline-flex;min-height:3.25rem;max-width:100%;align-items:center;justify-content:center;padding:.82rem 1.15rem;border:1px solid transparent;border-radius:.18rem;font-size:.73rem;font-weight:750;letter-spacing:.045em;line-height:1.35;text-align:center;text-decoration:none;transition:background-color .18s,border-color .18s,color .18s,transform .18s}
+.kov-homepage .kov-step3-button-primary{border-color:var(--s3-ink);background:var(--s3-ink);color:#fff}
+.kov-homepage .kov-step3-button-primary:hover{transform:translateY(-2px);border-color:var(--s3-blue);background:var(--s3-blue)}
+.kov-homepage .kov-step3-button-outline{border-color:#9db4b3;background:transparent;color:var(--s3-ink)}
+.kov-homepage .kov-step3-button-outline:hover{border-color:var(--s3-orange);color:var(--s3-orange)}
+.kov-homepage .kov-step3-text-link{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.5rem;color:var(--s3-blue);font-size:.8rem;font-weight:750;line-height:1.5;text-decoration:none}
+.kov-homepage .kov-step3-text-link:hover{color:var(--s3-orange);text-decoration:underline;text-underline-offset:.22em}
+.kov-homepage .kov-step3-hero-note{max-width:42rem;margin:1.15rem 0 0;color:#64777a;font-size:.8rem;line-height:1.6}
+.kov-homepage .kov-step3-hero-visual{position:relative;min-width:0;padding:0 1.1rem 1.2rem 0}
+.kov-homepage .kov-step3-founder-card{position:relative;width:min(100%,31rem);margin:0 0 0 auto;border:1px solid #d7e2dc;background:#e8efeb;box-shadow:1rem 1rem 0 #dce9e1}
+.kov-homepage .kov-step3-founder-card img{display:block;width:100%;aspect-ratio:4/4.45;object-fit:cover;object-position:50% 34%}
+.kov-homepage .kov-step3-founder-card figcaption{display:grid;gap:.2rem;padding:1.05rem 1.2rem 1.15rem;background:#fff}
+.kov-homepage .kov-step3-founder-label{margin-bottom:.18rem;color:var(--s3-orange);font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.kov-homepage .kov-step3-founder-card figcaption strong{font-size:1.08rem;font-weight:750}
+.kov-homepage .kov-step3-founder-card figcaption>span:last-child{color:var(--s3-muted);font-size:.8rem}
+.kov-homepage .kov-step3-visual-note{position:absolute;bottom:3rem;left:-.85rem;display:grid;gap:.35rem;width:min(15rem,58%);padding:1rem 1.1rem;border-left:3px solid var(--s3-orange);background:#fff;box-shadow:0 .65rem 1.75rem rgb(23 49 59 / 12%)}
+.kov-homepage .kov-step3-visual-note span{color:var(--s3-blue);font-size:.58rem;font-weight:800;letter-spacing:.14em}
+.kov-homepage .kov-step3-visual-note strong{font-family:var(--kov-serif,Georgia,serif);font-size:1.12rem;line-height:1.15}
+.kov-homepage .kov-step3-principles{border-bottom:1px solid var(--s3-line);background:#fff}
+.kov-homepage .kov-step3-principles-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kov-homepage .kov-step3-principles-grid>div{display:grid;grid-template-columns:2rem minmax(0,1fr);column-gap:.7rem;align-content:center;min-width:0;padding:1.45rem 1.2rem;border-right:1px solid var(--s3-line)}
+.kov-homepage .kov-step3-principles-grid>div:first-child{padding-left:0}
+.kov-homepage .kov-step3-principles-grid>div:last-child{padding-right:0;border-right:0}
+.kov-homepage .kov-step3-principles-grid span{grid-row:1/span 2;color:var(--s3-orange);font-family:var(--kov-serif,Georgia,serif);font-size:1.3rem}
+.kov-homepage .kov-step3-principles-grid strong{font-size:.82rem;font-weight:750}
+.kov-homepage .kov-step3-principles-grid p{margin:.2rem 0 0;color:var(--s3-muted);font-size:.75rem;line-height:1.5}
+.kov-homepage .kov-step3-challenge,.kov-homepage .kov-step3-pathways,.kov-homepage .kov-step3-process,.kov-homepage .kov-step3-faq{padding-block:clamp(4rem,8vw,7rem)}
+.kov-homepage .kov-step3-section-intro{max-width:56rem}
+.kov-homepage .kov-step3-section-intro h2,.kov-homepage .kov-step3-accountability h2,.kov-homepage .kov-step3-fees h2,.kov-homepage .kov-step3-final-cta h2{max-width:17ch;margin:.7rem 0 0;color:var(--s3-ink);font-family:var(--kov-serif,Georgia,serif);font-size:clamp(2.35rem,4.6vw,4.35rem);font-weight:500;letter-spacing:-.045em;line-height:1.02;text-wrap:balance}
+.kov-homepage .kov-step3-section-intro>p:last-child{max-width:63ch;margin:1rem 0 0;color:var(--s3-muted);font-size:.98rem;line-height:1.75}
+.kov-homepage .kov-step3-challenge{background:#f4f7f3}
+.kov-homepage .kov-step3-challenge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin-top:2.7rem}
+.kov-homepage .kov-step3-challenge-grid article{min-width:0;min-height:14.5rem;padding:1.4rem 1.45rem;border:1px solid #dbe6de;border-top:2px solid #a9c4b1;background:#fff}
+.kov-homepage .kov-step3-index{display:block;color:#6c8b79;font-family:var(--kov-serif,Georgia,serif);font-size:1.45rem}
+.kov-homepage .kov-step3-challenge-grid h3{max-width:19ch;margin:.75rem 0 .45rem;color:var(--s3-ink);font-size:1.12rem;font-weight:750;line-height:1.25}
+.kov-homepage .kov-step3-challenge-grid p{margin:0;color:var(--s3-muted);font-size:.88rem;line-height:1.7}
+.kov-homepage .kov-step3-section-intro-centred{margin-inline:auto;text-align:center}
+.kov-homepage .kov-step3-section-intro-centred h2,.kov-homepage .kov-step3-section-intro-centred>p:last-child{margin-inline:auto}
+.kov-homepage .kov-step3-pathways{background:#fff}
+.kov-homepage .kov-step3-pathway-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:1.15rem;margin-top:2.8rem;align-items:stretch}
+.kov-homepage .kov-step3-pathway{display:flex;min-width:0;flex-direction:column;padding:clamp(1.4rem,3vw,2.2rem);border:1px solid #dbe5df;background:#fff}
+.kov-homepage .kov-step3-pathway-primary{border-top:3px solid var(--s3-blue);background:#f5f8f6}
+.kov-homepage .kov-step3-pathway-secondary{border-top:3px solid var(--s3-orange)}
+.kov-homepage .kov-step3-pathway-topline{display:flex;align-items:center;justify-content:space-between;gap:1rem;color:#648075;font-size:.65rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.kov-homepage .kov-step3-pathway-topline span:last-child{font-family:var(--kov-serif,Georgia,serif);font-size:1.25rem;font-weight:500;letter-spacing:0}
+.kov-homepage .kov-step3-pathway h3{margin:1.15rem 0 .55rem;color:var(--s3-ink);font-family:var(--kov-serif,Georgia,serif);font-size:clamp(1.8rem,2.8vw,2.5rem);font-weight:500;letter-spacing:-.035em;line-height:1.08}
+.kov-homepage .kov-step3-pathway-lead{margin:0;color:var(--s3-muted);font-size:.94rem;line-height:1.7}
+.kov-homepage .kov-step3-pathway>ul:not(.kov-step3-service-links){display:grid;gap:.72rem;margin:1.35rem 0 0;padding:0;list-style:none}
+.kov-homepage .kov-step3-pathway>ul:not(.kov-step3-service-links) li{position:relative;padding-left:1.1rem;color:var(--s3-ink);font-size:.86rem;line-height:1.6}
+.kov-homepage .kov-step3-pathway>ul:not(.kov-step3-service-links) li:before{position:absolute;top:.65em;left:0;width:.35rem;height:.35rem;background:var(--s3-orange);content:""}
+.kov-homepage .kov-step3-service-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.2rem;margin:1.25rem 0 0;padding:0;list-style:none;border-top:1px solid var(--s3-line)}
+.kov-homepage .kov-step3-service-links li{min-width:0;border-bottom:1px solid var(--s3-line)}
+.kov-homepage .kov-step3-service-links a{display:flex;min-height:3.2rem;align-items:center;justify-content:space-between;gap:.6rem;color:var(--s3-blue);font-size:.8rem;font-weight:700;line-height:1.45;text-decoration:none}
+.kov-homepage .kov-step3-service-links a:hover{color:var(--s3-orange);text-decoration:underline;text-underline-offset:.22em}
+.kov-homepage .kov-step3-service-links a span{flex:0 0 auto;color:#789487}
+.kov-homepage .kov-step3-boundary{margin:1.15rem 0 1.25rem;color:#687b7b;font-size:.78rem;line-height:1.6}
+.kov-homepage .kov-step3-pathway>.kov-step3-button{width:max-content;max-width:100%;margin-top:auto}
+.kov-homepage .kov-step3-process{background:#f4f7f3}
+.kov-homepage .kov-step3-process-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;margin:2.6rem 0 0;padding:0;list-style:none}
+.kov-homepage .kov-step3-process-grid li{min-width:0;padding:1.25rem 1.1rem;border-top:2px solid #a9c4b1;background:#fff}
+.kov-homepage .kov-step3-process-grid h3{margin:.8rem 0 .45rem;color:var(--s3-ink);font-size:1rem;font-weight:750;line-height:1.3}
+.kov-homepage .kov-step3-process-grid p{margin:0;color:var(--s3-muted);font-size:.82rem;line-height:1.65}
+.kov-homepage .kov-step3-process-note{max-width:75ch;margin:1.25rem 0 0;color:#647775;font-size:.8rem;line-height:1.6}
+.kov-homepage .kov-step3-accountability{padding-block:clamp(4rem,7vw,6.5rem);background:#17313b;color:#fff}
+.kov-homepage .kov-step3-accountability .kov-step3-eyebrow,.kov-homepage .kov-step3-final-cta .kov-step3-eyebrow{color:#f2a078}
+.kov-homepage .kov-step3-accountability h2,.kov-homepage .kov-step3-final-cta h2{color:#fff}
+.kov-homepage .kov-step3-accountability-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.kov-homepage .kov-step3-accountability-grid>div:first-child>p:last-child{max-width:45ch;margin:1.2rem 0 0;color:#d2dfdc;font-size:.95rem;line-height:1.75}
+.kov-homepage .kov-step3-accountability-list{border-top:1px solid rgb(255 255 255 / 22%)}
+.kov-homepage .kov-step3-accountability-list article{padding:1.15rem 0;border-bottom:1px solid rgb(255 255 255 / 22%)}
+.kov-homepage .kov-step3-accountability-list strong{color:#fff;font-size:.97rem;font-weight:750}
+.kov-homepage .kov-step3-accountability-list p{margin:.35rem 0 0;color:#d2dfdc;font-size:.86rem;line-height:1.65}
+.kov-homepage .kov-step3-fees{padding-block:clamp(3.5rem,6.5vw,5.5rem);border-bottom:1px solid var(--s3-line);background:#eef4ef}
+.kov-homepage .kov-step3-fees-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:2rem 5rem;align-items:center}
+.kov-homepage .kov-step3-fees h2{max-width:12ch;font-size:clamp(2.3rem,4vw,3.8rem)}
+.kov-homepage .kov-step3-fees-grid>div:last-child>p{max-width:55ch;margin:0 0 1.1rem;color:var(--s3-muted);font-size:.93rem;line-height:1.75}
+.kov-homepage .kov-step3-faq{background:#fff}
+.kov-homepage .kov-step3-faq-grid{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.kov-homepage .kov-step3-faq-grid .kov-step3-section-intro>p:last-child{margin-bottom:1.3rem}
+.kov-homepage .kov-step3-faq-list{border-top:1px solid var(--s3-line)}
+.kov-homepage .kov-step3-faq-list details{border-bottom:1px solid var(--s3-line)}
+.kov-homepage .kov-step3-faq-list summary{position:relative;padding:1.15rem 2rem 1.15rem 0;color:var(--s3-ink);cursor:pointer;font-size:.95rem;font-weight:750;line-height:1.45;list-style:none}
+.kov-homepage .kov-step3-faq-list summary::-webkit-details-marker{display:none}
+.kov-homepage .kov-step3-faq-list summary:after{position:absolute;top:1.15rem;right:.2rem;color:var(--s3-orange);content:"+";font-size:1.25rem}
+.kov-homepage .kov-step3-faq-list details[open] summary:after{content:"−"}
+.kov-homepage .kov-step3-faq-list details p{max-width:62ch;margin:0 0 1.15rem;color:var(--s3-muted);font-size:.88rem;line-height:1.7}
+.kov-homepage .kov-step3-final-cta{padding-block:clamp(3.6rem,7vw,6.7rem);background:#17313b;color:#fff}
+.kov-homepage .kov-step3-final-cta-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,.8fr);gap:2rem 5vw;align-items:end}
+.kov-homepage .kov-step3-final-cta-grid>div:last-child>p{max-width:46ch;margin:0 0 1.2rem;color:#d2dfdc;font-size:.95rem;line-height:1.75}
+.kov-homepage .kov-step3-home a:focus-visible,.kov-homepage .kov-step3-home summary:focus-visible{outline:3px solid rgb(47 101 130 / 45%);outline-offset:3px}
+@media(max-width:62rem){
+ .kov-homepage .kov-step3-hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.8fr);gap:2rem}
+ .kov-homepage .kov-step3-hero h1{font-size:clamp(3.1rem,7.2vw,4.9rem)}
+ .kov-homepage .kov-step3-process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:48rem){
+ .kov-homepage .kov-step3-shell{width:calc(100% - 2rem)}
+ .kov-homepage .kov-step3-hero-grid,.kov-homepage .kov-step3-pathway-grid,.kov-homepage .kov-step3-accountability-grid,.kov-homepage .kov-step3-fees-grid,.kov-homepage .kov-step3-faq-grid,.kov-homepage .kov-step3-final-cta-grid{grid-template-columns:minmax(0,1fr)}
+ .kov-homepage .kov-step3-hero-grid{gap:2.2rem;padding-block:3.4rem 3.8rem}
+ .kov-homepage .kov-step3-hero h1{max-width:11ch;margin-top:1rem;font-size:clamp(3.15rem,12vw,4.6rem);line-height:.97}
+ .kov-homepage .kov-step3-lead{margin-top:1.15rem;font-size:.97rem;line-height:1.72}
+ .kov-homepage .kov-step3-actions{align-items:stretch;flex-direction:column;gap:.8rem}
+ .kov-homepage .kov-step3-actions .kov-step3-button{width:100%}
+ .kov-homepage .kov-step3-actions .kov-step3-text-link{align-self:flex-start}
+ .kov-homepage .kov-step3-hero-visual{width:min(100%,27rem);margin-inline:auto;padding:0 .8rem .9rem 0}
+ .kov-homepage .kov-step3-visual-note{bottom:2.2rem;left:-.2rem;width:min(14rem,62%);padding:.8rem .9rem}
+ .kov-homepage .kov-step3-principles-grid{grid-template-columns:minmax(0,1fr);padding-block:.45rem}
+ .kov-homepage .kov-step3-principles-grid>div,.kov-homepage .kov-step3-principles-grid>div:first-child,.kov-homepage .kov-step3-principles-grid>div:last-child{padding:.9rem 0;border-right:0;border-bottom:1px solid var(--s3-line)}
+ .kov-homepage .kov-step3-principles-grid>div:last-child{border-bottom:0}
+ .kov-homepage .kov-step3-challenge,.kov-homepage .kov-step3-pathways,.kov-homepage .kov-step3-process,.kov-homepage .kov-step3-faq{padding-block:3.5rem}
+ .kov-homepage .kov-step3-section-intro h2,.kov-homepage .kov-step3-accountability h2{font-size:clamp(2.25rem,9vw,3.2rem)}
+ .kov-homepage .kov-step3-challenge-grid{grid-template-columns:minmax(0,1fr);gap:.75rem;margin-top:1.8rem}
+ .kov-homepage .kov-step3-challenge-grid article{min-height:0;padding:1.15rem}
+ .kov-homepage .kov-step3-pathway-grid{gap:.8rem;margin-top:1.9rem}
+ .kov-homepage .kov-step3-pathway{padding:1.2rem}
+ .kov-homepage .kov-step3-service-links{grid-template-columns:minmax(0,1fr)}
+ .kov-homepage .kov-step3-process-grid{grid-template-columns:minmax(0,1fr);gap:.65rem;margin-top:1.8rem}
+ .kov-homepage .kov-step3-process-grid li{padding:1.05rem}
+ .kov-homepage .kov-step3-accountability{padding-block:3.5rem}
+ .kov-homepage .kov-step3-fees{padding-block:3.2rem}
+ .kov-homepage .kov-step3-fees h2,.kov-homepage .kov-step3-final-cta h2{font-size:clamp(2.3rem,9vw,3.4rem)}
+ .kov-homepage .kov-step3-faq-grid{gap:1.8rem}
+ .kov-homepage .kov-step3-final-cta{padding-block:3.5rem}
+ .kov-homepage .kov-step3-final-cta-grid{gap:1.4rem}
+}
+@media(prefers-reduced-motion:reduce){.kov-homepage .kov-step3-home *,.kov-homepage .kov-step3-home *:before,.kov-homepage .kov-step3-home *:after{transition:none!important;scroll-behavior:auto!important}}
