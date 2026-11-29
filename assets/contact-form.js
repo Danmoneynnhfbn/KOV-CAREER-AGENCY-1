@@ -69,8 +69,8 @@
 
   const params = new URLSearchParams(location.search);
   const inquiryTopic = String(params.get("topic") || "")
-    .replace(/[\\r\\n\\t]+/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 140);
 
