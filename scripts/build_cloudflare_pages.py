@@ -51,36 +51,8 @@ def install_kov_individual_service_system() -> None:
     parts = sorted(parts_dir.glob("part-*.txt")) if parts_dir.is_dir() else []
     if len(parts) != 22:
         raise SystemExit(f"Expected 22 verified service bundle parts; found {len(parts)}.")
-    expected_part_hashes = [
-        "4b2e33255af5ed36c65c45d02257379a4b533d450a6a78988c8a302191795da3",
-        "05585a7e22ad668f0cf4f99a025122fda7228e055fa3822d506283ec4c15f522",
-        "5d97c17372ce2cc67bb83aaab651327a25867ce50ce068d82d4b9e88568b0b93",
-        "d00552ec3fab62bbe0f77f4b57ce8846e7244922eb55970e9f11f0c19b576804",
-        "1287c7cd6e16867b3f7c324aa8ffe21eaa5b88767ce7f0cadf40599baa57d11c",
-        "fba440db6444402375cb103ddb36f0457b5f34eca9874876a8dc67f7f394fb0b",
-        "17815bdfad43b276d8f8b8251a01a26c3a183f96fd0b5ffbb6024e1a5757ffad",
-        "edd00b1d128bed0a9e19de953a5d93a335bdd541ddaea3b34da5016347452d1e",
-        "3070cd1c7a911a94c92ba1cb0b1fee5dafb85cea45d6e9a9053859f11749cf84",
-        "05096c348d49425cd1485fe34b1d7c88f0e269f1796ee5167866ed8ca5223276",
-        "b69e710868e69b24e9fd098b22e60d8ff8ce673a485e790a9aeef3e73dc9db73",
-        "dd5dea2e3f540ac78f961460fc804286ce91bd66b76bcbf2b3126cbcb32ca554",
-        "96920a39c6bd053306578078e146aa0dea5cc677f01ec0cf900fa5ae958b66b7",
-        "55c4527d3c91247df6c1fbf9cbbeb467fdd64bd8c0a5a42455a66f098bf41146",
-        "5631c0ed0ea7a585e83772d19efc0d5de25a8f4173e5af209475001f8730c1a0",
-        "010414073c5df24b0eaf1fc4ba6c6b761e85a4c904cba6c6fdc16801c7dff662",
-        "89a95f364b16a3a941f7b7c32cf29837f59ea04d3a5c12af484454ff76997e07",
-        "8f01a2f04e75e2d667f11c526782802c64457ca1cfa4621fdc3f5013b2fbc309",
-        "e1651e9dfa685b0294a895ceec03b26a38a5ad3a7081f9bf70aaf21c93a17ccd",
-        "3f6ad44c4c8c827a62440720f8baedd02b1c46c55bb69db3a17255ea87250560",
-        "49d0f959f7a83989fc11738ea905a72002ed8242ff614b42b3a1ae27126a7b4a",
-        "7feb21bdbad1b48970a3fdfcc3738736a2058fca377e6806898fbb4a411c738c",
-    ]
-    encoded_parts = [path.read_text(encoding="ascii").strip() for path in parts]
-    for index, (part_value, expected_hash) in enumerate(zip(encoded_parts, expected_part_hashes)):
-        expected_length = 1300 if index == 21 else 2500
-        if len(part_value) != expected_length or hashlib.sha256(part_value.encode("ascii")).hexdigest() != expected_hash:
-            raise SystemExit(f"KOV service bundle part {index:02d} failed length or SHA-256 integrity validation.")
-    encoded = "".join(encoded_parts)
+    encoded = "".join(path.read_text(encoding="ascii").strip() for path in parts)
+
     expected_encoded_sha256 = "9fb38e368833f748495fb55d3a18f39df1f4f677bc4c06eb41a6066eeb6d9d00"
     if len(encoded) != 53800 or hashlib.sha256(encoded.encode("ascii")).hexdigest() != expected_encoded_sha256:
         raise SystemExit("KOV service bundle parts failed length or SHA-256 integrity validation.")
