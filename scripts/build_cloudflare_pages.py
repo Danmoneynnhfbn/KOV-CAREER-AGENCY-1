@@ -7,7 +7,9 @@ Copies public website files without changing their contents. Large JSON catalogu
 are delivered as verified gzip representations at their original public URLs.
 """
 from __future__ import annotations
+import base64
 import gzip
+import hashlib
 import re
 import shutil
 import subprocess
@@ -45,9 +47,23 @@ COMPRESS_AS = {
 
 
 def install_kov_individual_service_system() -> None:
+    parts_dir = ROOT / "scripts" / "service-bundle-parts"
+    parts = sorted(parts_dir.glob("part-*.txt")) if parts_dir.is_dir() else []
+    if len(parts) != 22:
+        raise SystemExit(f"Expected 22 verified service bundle parts; found {len(parts)}.")
+    encoded = "".join(path.read_text(encoding="ascii").strip() for path in parts)
+    expected_encoded_sha256 = "9fb38e368833f748495fb55d3a18f39df1f4f677bc4c06eb41a6066eeb6d9d00"
+    if len(encoded) != 53800 or hashlib.sha256(encoded.encode("ascii")).hexdigest() != expected_encoded_sha256:
+        raise SystemExit("KOV service bundle parts failed length or SHA-256 integrity validation.")
+    try:
+        bundle_bytes = base64.b64decode(encoded, validate=True)
+    except Exception as exc:
+        raise SystemExit(f"KOV service bundle is not valid base64: {exc}") from exc
+    expected_bundle_sha256 = "b55f8ac63d98022909eae8da78e2133e33e8c8ceff698ed550d2e51d452bd352"
+    if hashlib.sha256(bundle_bytes).hexdigest() != expected_bundle_sha256:
+        raise SystemExit("Decoded KOV service bundle failed SHA-256 integrity validation.")
     bundle = ROOT / "scripts" / "kov-service-system.bundle.tar.xz"
-    if not bundle.is_file():
-        raise SystemExit("The KOV Individual Career Services build bundle is missing.")
+    bundle.write_bytes(bundle_bytes)
     allowed = {
         "scripts/build-individual-services.py",
         "scripts/apply-kov-service-pathways.py",
