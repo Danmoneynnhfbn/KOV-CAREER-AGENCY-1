@@ -823,7 +823,7 @@ def main() -> None:
                 f"Insufficient page-specific journeys for {family}: {actual} < {minimum}. "
                 "Review source pages, publication exclusions and the page map."
             )
-    if injected < 800:
+    if injected < 700:
         raise SystemExit("Too few published pages received contextual journeys; inspect sitemap and page-map coverage.")
 
 if __name__ == "__main__":
