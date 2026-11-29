@@ -163,13 +163,13 @@ def build_index(root: Path = ROOT):
     content_output.write_text(
         "window.kovSiteSearchContent = "
         + json.dumps(content, ensure_ascii=True, separators=(",", ":"))
-        + ";\\n",
+        + ";\n",
         encoding="utf-8",
     )
     index_output.write_text(
         "window.kovSeoPageCatalog = "
         + json.dumps(seo_pages, ensure_ascii=True, separators=(",", ":"))
-        + ";\\n",
+        + ";\n",
         encoding="utf-8",
     )
     print(
