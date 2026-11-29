@@ -308,9 +308,13 @@ def role_context(route: str, row: dict[str, str], document: str) -> tuple[str, s
     role, industry = (clean_topic(match.group(1)), clean_topic(match.group(2))) if match else ("", "")
     if len(parts) >= 2 and parts[0] == "roles":
         role = role or slug_label(parts[1])
-        if not industry and len(parts) >= 3 and parts[-1].endswith(".html"):
+        if parts[-1] == "index.html" and parts[1] == "index":
+            role = clean_topic(source) or "Leadership roles"
+        if not industry and len(parts) >= 3 and parts[-1].endswith(".html") and parts[-1] != "index.html":
             industry = slug_label(parts[-1])
-    return role or "senior professional", industry or "the relevant sector"
+    elif len(parts) == 1 or (len(parts) == 2 and parts[-1] == "index.html"):
+        role = role or clean_topic(source) or "Career direction"
+    return role or "career direction", industry or "the relevant sector"
 
 def role_evidence(role: str) -> list[str]:
     text = role.lower()
@@ -456,6 +460,9 @@ def page_journey(route: str, row: dict[str, str], document: str) -> dict[str, ob
         topic = route_topic(route, row, document)
         market = clean_topic(match.group(1)) if match else clean_topic(re.sub(r"^(?:Executive\s+)?(?:Career Support|Job Search Support|Job Search)\s+", "", topic, flags=re.I))
         if not market or market.lower() in {"your market", "countries we serve"}:
+            if route.rstrip("/") in {"/countries-we-serve", "/countries-we-serve.html"}:
+            market = "the countries and markets you are considering"
+        elif not market or market.lower() in {"your market", "countries we serve"}:
             market = "the markets you are considering"
         return {
             "eyebrow": f"MARKET-SPECIFIC CAREER PLANNING · {market}",
