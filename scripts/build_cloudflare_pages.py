@@ -129,6 +129,11 @@ def main() -> None:
                 html,
             )
             html = re.sub(
+                r"(/?css/kov-homepage\.css)\?v=\d+",
+                r"\1?v=15",
+                html,
+            )
+            html = re.sub(
                 r"(/?assets/kov-global-interactions\.js)\?v=\d+",
                 r"\1?v=11",
                 html,
