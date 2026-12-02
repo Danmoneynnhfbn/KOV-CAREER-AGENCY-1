@@ -1735,3 +1735,143 @@ body:not(.backend-page):not(.admin-page) [class~="ml-5"] { margin-left: 1.25rem;
     width: min(100%, 36rem);
   }
 }
+
+
+/* KOV AI promotional ticker above the shared site navigation. */
+.kov-ai-ticker {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2.3rem;
+  overflow: hidden;
+  border-top: 1px solid #e89450;
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+  background: #11191d;
+  color: #f6f8f7;
+  text-decoration: none;
+  isolation: isolate;
+}
+.kov-ai-ticker::after {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 3.5rem;
+  background: linear-gradient(90deg, transparent, #11191d);
+  content: "";
+  pointer-events: none;
+}
+.kov-ai-ticker__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: max-content;
+  height: 100%;
+  animation: kov-ai-ticker-scroll 38s linear infinite;
+  will-change: transform;
+}
+.kov-ai-ticker__group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: .9rem;
+  min-height: 2.3rem;
+  padding-inline: 1.5rem;
+  white-space: nowrap;
+}
+.kov-ai-ticker__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(238 157 91 / 65%);
+  border-radius: 999px;
+  padding: .18rem .52rem;
+  color: #ffb276;
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.kov-ai-ticker__message {
+  color: #f3f5f4;
+  font-size: .76rem;
+  font-weight: 450;
+  letter-spacing: .01em;
+}
+.kov-ai-ticker__action {
+  color: #ffb276;
+  font-size: .65rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.kov-ai-ticker__action span {
+  display: inline-block;
+  margin-left: .2rem;
+  transition: transform .18s ease;
+}
+.kov-ai-ticker:hover .kov-ai-ticker__action span,
+.kov-ai-ticker:focus-visible .kov-ai-ticker__action span {
+  transform: translate(2px,-2px);
+}
+.kov-ai-ticker__separator {
+  color: #e89450;
+  font-size: .95rem;
+}
+.kov-ai-ticker:hover .kov-ai-ticker__track,
+.kov-ai-ticker:focus-visible .kov-ai-ticker__track {
+  animation-play-state: paused;
+}
+.kov-ai-ticker:focus-visible {
+  outline: 2px solid #ffb276;
+  outline-offset: -3px;
+}
+@keyframes kov-ai-ticker-scroll {
+  to { transform: translate3d(-50%,0,0); }
+}
+@media (max-width: 48rem) {
+  .kov-ai-ticker {
+    height: 2.2rem;
+  }
+  .kov-ai-ticker__track {
+    animation-duration: 31s;
+  }
+  .kov-ai-ticker__group {
+    gap: .7rem;
+    min-height: 2.2rem;
+    padding-inline: 1.15rem;
+  }
+  .kov-ai-ticker__message {
+    font-size: .7rem;
+  }
+  .kov-ai-ticker__action {
+    font-size: .61rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kov-ai-ticker {
+    height: auto;
+    min-height: 2.3rem;
+    overflow-x: auto;
+  }
+  .kov-ai-ticker__track {
+    width: 100%;
+    min-width: 100%;
+    justify-content: center;
+    animation: none;
+    will-change: auto;
+  }
+  .kov-ai-ticker__group--duplicate {
+    display: none;
+  }
+  .kov-ai-ticker__group:not(.kov-ai-ticker__group--duplicate) {
+    justify-content: center;
+    flex-wrap: wrap;
+    min-height: 2.3rem;
+    padding-block: .35rem;
+    white-space: normal;
+    text-align: center;
+  }
+  .kov-ai-ticker__message {
+    white-space: normal;
+  }
+}
