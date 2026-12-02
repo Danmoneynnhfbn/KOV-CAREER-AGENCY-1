@@ -551,3 +551,53 @@ body.kov-homepage .kov-home-final-cta a:hover,body.kov-homepage .kov-home-final-
   body.kov-homepage .kov-home-final-cta > .mx-auto { grid-template-columns:minmax(0,1fr); gap:.9rem; }
   body.kov-homepage .kov-home-final-cta > .mx-auto > p:first-child,body.kov-homepage .kov-home-final-cta h2,body.kov-homepage .kov-home-final-cta > .mx-auto > p:nth-of-type(2),body.kov-homepage .kov-home-final-cta > .mx-auto > div { grid-column:1; grid-row:auto; }
 }
+
+
+/* Mobile/tablet guard: keep the homepage discovery layout from squeezing
+   its copy beside a fixed-minimum-width visual panel. */
+@media screen and (max-width:64rem) {
+  body.kov-homepage .kov-home-experience {
+    grid-template-columns:minmax(0,1fr) !important;
+    width:min(100% - 2rem, 48rem);
+    min-width:0;
+    gap:1.5rem;
+    margin:1.5rem auto 3rem;
+  }
+  body.kov-homepage .kov-home-experience > :is(.kov-home-hero,.kov-reference-home__hero) {
+    grid-column:1;
+    width:100%;
+    min-width:0;
+    padding-block:1.5rem 0;
+  }
+  body.kov-homepage .kov-home-experience > .kov-visual-module {
+    grid-column:1;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    min-height:0;
+    margin:0;
+  }
+  body.kov-homepage .kov-home-experience :is(.kov-reference-home__hero-copy,.kov-home-hero > .max-w-7xl > div:first-child) {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+  }
+  body.kov-homepage .kov-home-experience :is(.kov-reference-home__hero-copy > p:nth-of-type(2),.kov-home-hero > .max-w-7xl > div:first-child > p:nth-of-type(2)) {
+    width:100%;
+    max-width:60ch;
+    overflow-wrap:normal;
+    word-break:normal;
+    hyphens:manual;
+  }
+}
+@media screen and (max-width:48rem) {
+  body.kov-homepage .kov-home-experience {
+    width:calc(100% - 2rem);
+  }
+  body.kov-homepage .kov-home-experience > .kov-visual-module {
+    padding:1rem;
+  }
+  body.kov-homepage .kov-home-experience > .kov-visual-module .kov-visual-art {
+    min-height:10rem;
+  }
+}
