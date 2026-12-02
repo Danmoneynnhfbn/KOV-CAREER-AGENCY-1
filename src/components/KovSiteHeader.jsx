@@ -133,6 +133,27 @@ function KovSiteHeader({ navigation }) {
   };
 
   return <div className="kov-react-nav" ref={navRef}>
+    <a
+      className="kov-ai-ticker"
+      href="https://app.kovcareeragency.org/"
+      aria-label="Explore KOV AI: practical AI knowledge, business solutions and implementation"
+      title="Explore KOV AI"
+    >
+      <span className="kov-ai-ticker__track" aria-hidden="true">
+        <span className="kov-ai-ticker__group" aria-hidden="true">
+          <span className="kov-ai-ticker__eyebrow">KOV AI</span>
+          <span className="kov-ai-ticker__message">Practical AI knowledge, business solutions and implementation.</span>
+          <span className="kov-ai-ticker__action">Explore KOV AI <span>↗</span></span>
+          <span className="kov-ai-ticker__separator">✳</span>
+        </span>
+        <span className="kov-ai-ticker__group kov-ai-ticker__group--duplicate" aria-hidden="true">
+          <span className="kov-ai-ticker__eyebrow">KOV AI</span>
+          <span className="kov-ai-ticker__message">Practical AI knowledge, business solutions and implementation.</span>
+          <span className="kov-ai-ticker__action">Explore KOV AI <span>↗</span></span>
+          <span className="kov-ai-ticker__separator">✳</span>
+        </span>
+      </span>
+    </a>
     <div className="kov-react-nav__bar">
       <a className="kov-react-nav__brand" href={navigation.logo.href} aria-label="KOV Career Agency home" onClick={closeMenus}>
         <picture className="kov-react-nav__logo">
