@@ -70,4 +70,25 @@
       activeDropdown?.focus();
     }
   });
+
+  // A discreet route for visitors who belong to KOV's candidate-side practice.
+  const footer = document.querySelector('.kov-uniform-footer');
+  const footerContent = footer?.querySelector('.kov-uniform-footer-content') || footer;
+  if (footerContent && !footerContent.querySelector('[data-global-talent-candidate-switch]')) {
+    const switchLine = document.createElement('p');
+    switchLine.className = 'kov-global-talent-candidate-switch';
+    switchLine.dataset.globalTalentCandidateSwitch = '';
+
+    const candidateLink = document.createElement('a');
+    candidateLink.href = 'https://www.kovcareeragency.org/candidate-services';
+    candidateLink.textContent = 'Candidate Services';
+    candidateLink.setAttribute('aria-label', 'Visit KOV Candidate Services');
+
+    switchLine.append('Looking for support with your own career? Visit ', candidateLink, '.');
+
+    const footerBottom = footerContent.querySelector('.kov-uniform-footer-bottom');
+    if (footerBottom) footerBottom.insertAdjacentElement('afterend', switchLine);
+    else footerContent.append(switchLine);
+  }
+
 })();

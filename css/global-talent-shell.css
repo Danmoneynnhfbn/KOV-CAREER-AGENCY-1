@@ -281,3 +281,27 @@
   .kov-global-talent-site html { scroll-behavior: auto; }
   .kov-global-talent-site *, .kov-global-talent-site *::before, .kov-global-talent-site *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Small footer bridge to the candidate-side KOV practice. */
+.kov-global-talent-site .kov-global-talent-candidate-switch {
+  margin: .85rem 0 0;
+  border-top: 1px solid #dce5e4;
+  padding: .85rem 1rem 0;
+  color: #647a80;
+  font-size: .72rem;
+  line-height: 1.55;
+  text-align: center;
+}
+.kov-global-talent-site .kov-global-talent-candidate-switch a {
+  color: #2f6582;
+  font-weight: 750;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color .18s ease;
+}
+.kov-global-talent-site .kov-global-talent-candidate-switch a:hover,
+.kov-global-talent-site .kov-global-talent-candidate-switch a:focus-visible {
+  text-decoration-color: currentColor;
+}
