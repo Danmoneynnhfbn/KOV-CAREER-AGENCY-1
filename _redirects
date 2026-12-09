@@ -597,3 +597,20 @@
 /staging/roles/ /career-resources/occupation-guides/ 301
 /staging /directory 301
 /staging/* /directory/:splat 301
+
+/executive-hiring-fintech.html /industries/executive-hiring-fintech 301
+/executive-hiring-fintech /industries/executive-hiring-fintech 301
+/executive-search-chros.html /roles/executive-search-chros 301
+/executive-search-chros /roles/executive-search-chros 301
+/executive-search-europe.html /markets/executive-search-europe 301
+/executive-search-europe /markets/executive-search-europe 301
+/executive-search-north-america.html /markets/executive-search-north-america 301
+/executive-search-north-america /markets/executive-search-north-america 301
+/executive-search-saas-leaders.html /industries/executive-search-saas-leaders 301
+/executive-search-saas-leaders /industries/executive-search-saas-leaders 301
+/executive-search-support.html /services/executive-search-support 301
+/executive-search-support /services/executive-search-support 301
+/healthcare-executive-search.html /industries/healthcare-executive-search 301
+/healthcare-executive-search /industries/healthcare-executive-search 301
+/leadership-hiring-gcc.html /markets/leadership-hiring-gcc 301
+/leadership-hiring-gcc /markets/leadership-hiring-gcc 301
