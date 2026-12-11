@@ -161,8 +161,8 @@ body { top: 0 !important; }
   .kov-reference-home__hero-note { grid-column: 1; }
   .kov-reference-home__desktop-break { display: none; }
 }
+/* Let section-level text colours inherit so headings remain readable on dark CTA panels. */
 body:not(.backend-page):not(.admin-page) :where(h1,h2,h3,h4) {
-  color: var(--kov-ink);
   font-family: var(--kov-serif);
   font-weight: 600;
   letter-spacing: -.035em;
