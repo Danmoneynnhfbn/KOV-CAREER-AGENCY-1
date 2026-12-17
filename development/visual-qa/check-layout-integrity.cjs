@@ -49,8 +49,9 @@ const server = http.createServer((req,res) => {
   });
 });
 
-async function inspect(browser,route,viewport) {
-  const page = await browser.newPage({viewport:{width:viewport.width,height:viewport.height}});
+async function inspect(context,route,viewport) {
+  // Reuse one isolated browser context per viewport; create only the page for this route.
+  const page = await context.newPage();
   const errors = [];
   page.on("pageerror",e=>errors.push(e.message));
   try {
@@ -291,12 +292,23 @@ async function inspect(browser,route,viewport) {
 }
 
 (async()=>{
-  let browser; const results=[];
+  let browser; const contexts=[]; const results=[];
   try {
     await new Promise(resolve=>server.listen(port,"127.0.0.1",resolve));
     browser=await chromium.launch({headless:true});
-    for(const route of routes)for(const viewport of viewports)results.push(await inspect(browser,route,viewport));
+    // Contexts are isolated by viewport, then reused across all routes. This avoids
+    // creating 4,272 separate browser contexts for the 1,424 × 3 viewport matrix.
+    for(const viewport of viewports) {
+      contexts.push(await browser.newContext({viewport:{width:viewport.width,height:viewport.height}}));
+    }
+    for(const route of routes) {
+      const routeResults=await Promise.all(
+        viewports.map((viewport,index)=>inspect(contexts[index],route,viewport))
+      );
+      results.push(...routeResults);
+    }
   } finally {
+    await Promise.all(contexts.map(context=>context.close()));
     if(browser)await browser.close();
     await new Promise(resolve=>server.close(resolve));
   }
