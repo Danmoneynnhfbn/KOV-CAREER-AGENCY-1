@@ -1,0 +1,31 @@
+/* KOV Service Authority Expansion */
+.ka-authority-augment{--ka-ink:#142238;--ka-gold:#c8954b;--ka-line:#ddd9d0;max-width:1180px;margin:48px auto 40px;padding:0 22px;color:var(--ka-ink);font:inherit}
+.ka-authority-augment *{box-sizing:border-box}
+.ka-authority-augment .ka-aug-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding:clamp(24px,4vw,48px);border-radius:18px;background:linear-gradient(125deg,#142238,#263d57);color:#fff}
+.ka-authority-augment .ka-kicker{margin:0 0 10px;color:#d6ad73;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.ka-authority-augment h2{margin:0;color:#142238;font-size:clamp(25px,3vw,38px);line-height:1.15;letter-spacing:-.025em}
+.ka-authority-augment .ka-aug-hero h2{color:#fff}
+.ka-authority-augment .ka-aug-hero p:not(.ka-kicker){color:#dce4eb;font-size:15px;line-height:1.85}
+.ka-authority-augment figure{margin:0;padding:12px;border:1px solid var(--ka-line);border-radius:13px;background:#f5f3ed}
+.ka-authority-augment figure img{display:block;width:100%;max-height:300px;object-fit:contain}
+.ka-authority-augment figcaption{margin-top:8px;color:#667080;font-size:11px;line-height:1.55}
+.ka-authority-augment .ka-aug-section{padding:48px 0;border-bottom:1px solid var(--ka-line)}
+.ka-authority-augment .ka-aug-intro{max-width:900px;margin:14px 0 0;color:#4a5666;font-size:15px;line-height:1.85}
+.ka-authority-augment .ka-aug-prose{max-width:940px;margin-top:18px;color:#4a5666;font-size:14px;line-height:1.9}
+.ka-authority-augment .ka-aug-prose p{margin:13px 0}
+.ka-authority-augment .ka-aug-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.ka-authority-augment .ka-aug-card{height:100%;padding:20px;border:1px solid var(--ka-line);border-radius:12px;background:#fff}
+.ka-authority-augment .ka-aug-card h3{margin:0 0 8px;color:#192b42;font-size:17px;line-height:1.3}
+.ka-authority-augment .ka-aug-card p{margin:0;color:#526071;font-size:13px;line-height:1.75}
+.ka-authority-augment .ka-aug-table-wrap{margin-top:20px;overflow-x:auto;border:1px solid var(--ka-line);border-radius:11px;background:#fff}
+.ka-authority-augment table{width:100%;min-width:650px;border-collapse:collapse;text-align:left}
+.ka-authority-augment th{padding:13px 15px;background:#192b42;color:#fff;font-size:12px}
+.ka-authority-augment td{padding:13px 15px;border-bottom:1px solid #e9e6df;color:#4a5666;font-size:13px;line-height:1.7;vertical-align:top}
+.ka-authority-augment td:first-child{color:#192b42;font-weight:750}
+.ka-authority-augment tr:last-child td{border-bottom:0}
+.ka-authority-augment .ka-aug-note{margin-top:20px;padding:17px 20px;border-left:3px solid var(--ka-gold);border-radius:0 9px 9px 0;background:#f7f4ed;color:#495769;font-size:13px;line-height:1.8}
+.ka-authority-augment .ka-aug-faq{margin-top:18px;border-top:1px solid var(--ka-line)}
+.ka-authority-augment details{padding:16px 1px;border-bottom:1px solid var(--ka-line)}
+.ka-authority-augment summary{cursor:pointer;color:#192b42;font-size:14px;font-weight:750}
+.ka-authority-augment details p{max-width:900px;margin:10px 0 0;color:#4a5666;font-size:13px;line-height:1.85}
+@media(max-width:780px){.ka-authority-augment{padding:0 14px}.ka-authority-augment .ka-aug-hero{grid-template-columns:1fr}.ka-authority-augment .ka-aug-grid{grid-template-columns:1fr}.ka-authority-augment .ka-aug-section{padding:35px 0}}
