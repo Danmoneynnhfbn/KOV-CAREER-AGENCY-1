@@ -120,7 +120,7 @@ def main() -> None:
             )
             html = re.sub(
                 r"(/assets/uniform-footer\.js)\?v=\d+",
-                r"\1?v=15",
+                r"\1?v=16",
                 html,
             )
             html = re.sub(

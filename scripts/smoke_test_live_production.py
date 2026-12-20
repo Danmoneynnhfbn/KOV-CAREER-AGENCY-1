@@ -127,23 +127,37 @@ def main() -> None:
     for path in main_pages:
         expected = BASE + ("/" if path == "/" else path)
         document = verify_indexable_html(path, expected)
-        if path == "/services.html":
-            require("What work can Private Career Representation include?" in document,
-                    "The live representation FAQ was not updated.")
+        if path in {"/services.html", "/about.html"}:
             faq_start = document.find('<section id="faq"')
-            require(faq_start >= 0, "The representation FAQ section is missing.")
+            require(faq_start >= 0, f"{path}: FAQ section is missing.")
             faq_end = document.find("</section>", faq_start)
-            require(faq_end >= 0, "The representation FAQ section is not closed.")
+            require(faq_end >= 0, f"{path}: FAQ section is not closed.")
             faq_html = document[faq_start:faq_end + len("</section>")]
             require(faq_html.count("<section") == 1 and faq_html.count("</section>") == 1,
-                    "The representation FAQ section has unbalanced section markup.")
-        if path == "/about.html":
-            require("Who founded KOV Career Agency?" in document,
-                    "The live About FAQ was not updated.")
+                    f"{path}: FAQ section has unbalanced section markup.")
+            faq_count = len(re.findall(r"<details\b", faq_html, re.I))
+            expected_count = 7 if path == "/services.html" else 8
+            require(faq_count == expected_count,
+                    f"{path}: expected {expected_count} source FAQ items, found {faq_count}.")
+            require("uniform-footer.js?v=16" in document,
+                    f"{path}: updated FAQ enhancement script was not cache-busted.")
+            if path == "/services.html":
+                require("What work can Private Career Representation include?" in faq_html,
+                        "The live representation FAQ was not updated.")
+            if path == "/about.html":
+                require("Who founded KOV Career Agency?" in faq_html,
+                        "The live About FAQ was not updated.")
         if path == "/blog.html":
             require("/data/blog-posts.json" in document or "blog-cms.js" in document,
                     "The blog page is not wired to its published article feed.")
         print(f"HTTP 200 and canonical verified: {path}", flush=True)
+
+    # Verify the shared FAQ script itself is the new cached asset, not a stale v15 browser copy.
+    footer_status, _footer_headers, footer_script, _footer_url = read_text("/assets/uniform-footer.js?v=16")
+    require(footer_status == 200, f"Updated FAQ enhancement script returned HTTP {footer_status}")
+    require("MAX_VISIBLE_FAQ_ITEMS = 8" in footer_script,
+            "The live FAQ enhancement script does not retain up to eight questions.")
+    print("FAQ content and enhancement script: 7 representation questions and 8 About questions.", flush=True)
 
     robots_status, _h, robots, _u = read_text("/robots.txt")
     require(robots_status == 200, f"robots.txt returned HTTP {robots_status}")
