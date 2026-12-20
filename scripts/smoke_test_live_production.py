@@ -88,11 +88,16 @@ def wait_for_release() -> tuple[str, str, list[dict]]:
             about_status, _h, about, _u = read_text("/about.html")
             data_status, _h, data_text, _u = read_text("/data/blog-posts.json")
             posts = json.loads(data_text) if data_status == 200 else []
+            footer_status, _footer_headers, footer_script, _footer_url = read_text("/assets/uniform-footer.js?v=16")
             ready = (
                 service_status == 200
                 and about_status == 200
                 and service_marker in service
                 and about_marker in about
+                and "uniform-footer.js?v=16" in service
+                and "uniform-footer.js?v=16" in about
+                and footer_status == 200
+                and "MAX_VISIBLE_FAQ_ITEMS = 8" in footer_script
                 and data_status == 200
                 and isinstance(posts, list)
                 and len(posts) == 4
@@ -102,7 +107,9 @@ def wait_for_release() -> tuple[str, str, list[dict]]:
             last_error = (
                 f"services={service_status}, about={about_status}, blog-data={data_status}, "
                 f"posts={len(posts) if isinstance(posts, list) else 'invalid'}, "
-                f"service_marker={service_marker in service}, about_marker={about_marker in about}"
+                f"service_marker={service_marker in service}, about_marker={about_marker in about}, "
+                f"service_v16={'uniform-footer.js?v=16' in service}, about_v16={'uniform-footer.js?v=16' in about}, "
+                f"footer_status={footer_status}, faq_cap={'MAX_VISIBLE_FAQ_ITEMS = 8' in footer_script}"
             )
         except Exception as error:  # Retry while the production deployment is propagating.
             last_error = str(error)
