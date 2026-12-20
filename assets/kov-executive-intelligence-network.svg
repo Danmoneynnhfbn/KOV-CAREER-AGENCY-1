@@ -16,6 +16,9 @@
     <path d="M600 380 226 174M600 380 600 112M600 380 974 174M600 380 1020 380M600 380 974 586M600 380 600 648M600 380 226 586M600 380 180 380"/>
     <path d="M226 174 Q390 40 600 112M600 112 Q825 40 974 174M974 174 Q1110 270 1020 380M1020 380 Q1100 500 974 586M974 586 Q800 710 600 648M600 648 Q390 710 226 586M226 586 Q100 500 180 380M180 380 Q90 270 226 174" stroke="#b9874c" stroke-dasharray="3 9" opacity=".7"/>
   </g>
+  <g class="kov-network-svg-points" fill="#e36f38" stroke="#fff" stroke-width="3">
+    <circle cx="226" cy="174" r="13"/><circle cx="600" cy="112" r="13"/><circle cx="974" cy="174" r="13"/><circle cx="1020" cy="380" r="13"/><circle cx="974" cy="586" r="13"/><circle cx="600" cy="648" r="13"/><circle cx="226" cy="586" r="13"/><circle cx="180" cy="380" r="13"/>
+  </g>
   <g fill="#090e13" stroke="#d4b079" stroke-width="2">
     <circle cx="226" cy="174" r="6"/><circle cx="600" cy="112" r="6"/><circle cx="974" cy="174" r="6"/><circle cx="1020" cy="380" r="6"/><circle cx="974" cy="586" r="6"/><circle cx="600" cy="648" r="6"/><circle cx="226" cy="586" r="6"/><circle cx="180" cy="380" r="6"/>
   </g>
