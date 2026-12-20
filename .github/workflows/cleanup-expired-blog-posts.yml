@@ -67,12 +67,15 @@ jobs:
                 continue;
               }
 
-              const expiresAt = post.expiresAt || post.publishedAt;
-              if (!expiresAt) {
+              const publishedAt = post.publishedAt ? new Date(post.publishedAt) : null;
+              const expiresAt = post.expiresAt
+                ? new Date(post.expiresAt)
+                : publishedAt && new Date(publishedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+              if (!expiresAt || Number.isNaN(expiresAt.getTime())) {
                 continue;
               }
 
-              if (new Date(expiresAt) < now) {
+              if (expiresAt < now) {
                 expiredFiles.push({ path: item.path, sha: file.data.sha, title: post.title || item.name });
               }
             }
