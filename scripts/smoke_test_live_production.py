@@ -130,8 +130,13 @@ def main() -> None:
         if path == "/services.html":
             require("What work can Private Career Representation include?" in document,
                     "The live representation FAQ was not updated.")
-            require("</div></section></section></main>" not in document,
-                    "The representation FAQ still has an extra closing section.")
+            faq_start = document.find('<section id="faq"')
+            require(faq_start >= 0, "The representation FAQ section is missing.")
+            faq_end = document.find("</section>", faq_start)
+            require(faq_end >= 0, "The representation FAQ section is not closed.")
+            faq_html = document[faq_start:faq_end + len("</section>")]
+            require(faq_html.count("<section") == 1 and faq_html.count("</section>") == 1,
+                    "The representation FAQ section has unbalanced section markup.")
         if path == "/about.html":
             require("Who founded KOV Career Agency?" in document,
                     "The live About FAQ was not updated.")
