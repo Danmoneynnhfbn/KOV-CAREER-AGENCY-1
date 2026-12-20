@@ -51,10 +51,10 @@ def inject_shared_layout_stylesheet(output_root: Path) -> int:
         html = html_path.read_text(encoding="utf-8")
         if marker in html:
             continue
-        head_close = re.search(r"</head\\s*>", html, re.I)
+        head_close = re.search(r"</head\s*>", html, re.I)
         if not head_close:
             continue
-        html = html[:head_close.start()] + stylesheet + "\\n" + html[head_close.start():]
+        html = html[:head_close.start()] + stylesheet + "\n" + html[head_close.start():]
         html_path.write_text(html, encoding="utf-8")
         updated += 1
     return updated
