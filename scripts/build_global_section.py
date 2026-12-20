@@ -29,6 +29,7 @@ def main():
     for route in routes:
         suffix=route.removeprefix("/global/").strip("/")
         legacy="/global-talent-sourcer" if not suffix else "/"+suffix
+        mappings.append((legacy,route))
     for route in routes:
         suffix=route.removeprefix("/global/").strip("/")
         legacy="/global-talent-sourcer" if not suffix else "/"+suffix
@@ -58,7 +59,10 @@ def main():
         destination=output_root/"global"/("index.html" if not suffix else suffix+"/index.html")
         destination.parent.mkdir(parents=True,exist_ok=True)
         destination.write_text(document,encoding="utf-8")
-        mappings.append((legacy,route))
+        # The old flat HTML is now served through a permanent redirect.
+        legacy_output = output_root / source.relative_to(source_root)
+        if legacy_output.exists() and legacy_output != destination:
+            legacy_output.unlink()
     # Separate Global sitemap; the main candidate sitemap remains untouched.
     ET.register_namespace("",NS)
     out_xml=ET.Element("{%s}urlset"%NS)

@@ -40,15 +40,21 @@ jobs:
           manifest = json.loads((repo / "PAGE_MANIFEST.json").read_text(encoding="utf-8"))
           inventory = manifest.get("repository_html_inventory", {}).get("files", [])
           inventory_paths = {item["path"].replace("\\", "/") for item in inventory}
-          pages = sorted(output.rglob("*.html"))
-          published_paths = {page.relative_to(output).as_posix() for page in pages}
+          all_pages = sorted(output.rglob("*.html"))
+          published_paths = {page.relative_to(output).as_posix() for page in all_pages}
+          separate_sitemap_paths = {
+              relative for relative in published_paths
+              if relative.startswith(("global/", "blog/"))
+          }
+          candidate_published_paths = published_paths - separate_sitemap_paths
+          pages = sorted(output / relative for relative in candidate_published_paths)
           staging_public_paths = {
               line.strip().replace("\\", "/")
               for line in (repo / "scripts" / "staging-public-pages.txt").read_text(encoding="utf-8").splitlines()
               if line.strip()
           }
           active_paths = set()
-          for relative in published_paths:
+          for relative in candidate_published_paths:
               excluded = (
                   (relative.startswith("directory/") and relative not in staging_public_paths)
                   or relative.startswith("_design-reference/")
@@ -70,16 +76,47 @@ jobs:
                           has_noindex = True
               if not has_noindex:
                   active_paths.add(relative)
-          missing = sorted(inventory_paths - published_paths)
-          unmanifested = sorted(published_paths - inventory_paths)
+          missing = sorted(inventory_paths - candidate_published_paths)
+          unmanifested = sorted(candidate_published_paths - inventory_paths)
 
           assert len(inventory_paths) == 2079, f"Expected 2,079 manifest HTML entries, found {len(inventory_paths)}"
-          assert unmanifested == [], f"Published HTML pages missing from manifest: {unmanifested}"
-          assert inventory_paths - published_paths == set(missing), "Manifest-only paths are not fully reconciled"
+          assert unmanifested == [], f"Published candidate pages missing from manifest: {unmanifested}"
+          assert inventory_paths - candidate_published_paths == set(missing), "Manifest-only paths are not fully reconciled"
           assert len(inventory_paths) - len(pages) == len(missing), (
               f"Manifest/output reconciliation mismatch: {len(inventory_paths)} manifest paths, "
               f"{len(pages)} published pages, {len(missing)} manifest-only paths"
           )
+
+          # These two public sections are managed through dedicated sitemaps rather than
+          # the candidate-site manifest and KOV discovery graph.
+          global_pages = sorted(path for path in separate_sitemap_paths if path.startswith("global/"))
+          blog_pages = sorted(path for path in separate_sitemap_paths if path.startswith("blog/"))
+          assert len(global_pages) == 28, f"Expected 28 independently indexed Global pages, found {len(global_pages)}"
+          assert len(blog_pages) == 4, f"Expected 4 independently indexed blog articles, found {len(blog_pages)}"
+          global_sitemap = (output / "sitemaps" / "global-talent.xml").read_text(encoding="utf-8")
+          blog_sitemap = (output / "sitemaps" / "blog.xml").read_text(encoding="utf-8")
+          global_urls = re.findall(r"<loc>(.*?)</loc>", global_sitemap)
+          blog_urls = re.findall(r"<loc>(.*?)</loc>", blog_sitemap)
+          assert len(global_urls) == len(global_pages), "Global page count and Global sitemap count differ"
+          assert len(blog_urls) == len(blog_pages), "Blog article count and blog sitemap count differ"
+          for relative in sorted(separate_sitemap_paths):
+              page_html = (output / relative).read_text(encoding="utf-8")
+              page_head = re.search(r"<head\b[^>]*>([\s\S]*?)</head\s*>", page_html, re.I)
+              assert page_head, f"{relative}: missing HEAD"
+              head_text = page_head.group(1)
+              canonical_match = re.search(
+                  r"""<link\b(?=[^>]*\brel\s*=\s*(["'])canonical\1)[^>]*\bhref\s*=\s*(["'])(.*?)\2""",
+                  head_text, re.I
+              )
+              expected_url = "https://www.kovcareeragency.org/" + relative.removesuffix("index.html")
+              assert canonical_match and canonical_match.group(3) == expected_url, f"{relative}: canonical mismatch"
+              assert re.search(r"<h1\b", page_html, re.I), f"{relative}: missing H1"
+              assert not re.search(
+                  r"""<meta\b(?=[^>]*\bname\s*=\s*["']robots["'])(?=[^>]*\bcontent\s*=\s*["'][^"']*\bnoindex\b)""",
+                  head_text, re.I
+              ), f"{relative}: must remain indexable"
+              sitemap_text = global_sitemap if relative.startswith("global/") else blog_sitemap
+              assert expected_url in sitemap_text, f"{relative}: missing from its independent sitemap"
 
           taxonomy_names = (
               "professional-audience|job-title|occupation|industry|skill|qualification|"
