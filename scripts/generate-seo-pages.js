@@ -358,6 +358,14 @@ function renderPage(page) {
     ],
   }, null, 2);
 
+  const pageFamilyClass = ({
+    services: 'kov-family-service-detail',
+    markets: 'kov-family-markets',
+    roles: 'kov-family-occupations',
+    industries: 'kov-family-industries',
+    resources: 'kov-family-resources',
+  })[page.category] || 'kov-family-information';
+
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -369,6 +377,8 @@ function renderPage(page) {
   <meta name="author" content="KOV Career Agency">
   <link rel="canonical" href="${pageUrl}">
   <link rel="icon" type="image/png" href="${rootAsset('kov-logo.png')}">
+  <link rel="stylesheet" href="${rootAsset('css/kov-global-redesign.css?v=32')}" data-kov-global-redesign>
+  <link rel="stylesheet" href="${rootAsset('css/kov-generated-layout.css?v=1')}" data-kov-generated-layout>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="KOV Career Agency">
   <meta property="og:locale" content="en_US">
@@ -388,7 +398,7 @@ function renderPage(page) {
   <script src="${rootAsset('assets/audience-nav.js?v=3')}" defer></script>
   <script type="application/ld+json" data-kov="discovery">${jsonLd}</script>
 </head>
-<body>
+<body class="${pageFamilyClass}">
   <div class="two-sided-page seo-landing-page">
     <header class="kov-header">
       <a class="kov-brand" href="${homeHref}"><img src="${rootAsset('kov-logo.png')}" alt="KOV"><span>KOV <small>Career Agency</small></span></a>
