@@ -55,9 +55,6 @@ export async function onRequestPost({ request, env }) {
 
   const cv = form.get("cv_file");
   const hasCv = cv instanceof File && cv.size > 0;
-  if (!hasCv && !profileUrl) {
-    return Response.json({ error: "Please upload your CV or provide a professional profile link." }, { status: 422 });
-  }
 
   let attachment;
   if (hasCv) {
@@ -97,7 +94,7 @@ export async function onRequestPost({ request, env }) {
     ["Career goals", careerGoals],
     ["Expectations from KOV", expectations],
     ["Professional profile", profileUrl || "Not supplied"],
-    ["CV attachment", attachment ? attachment.filename : "Not attached; profile link supplied"],
+    ["CV attachment", attachment ? attachment.filename : "Not attached"],
     ["Profession / current or target title", professionTitle],
     ["Expected salary range and currency", salaryRange],
     ["Desired career direction, roles or industries", careerDirection]
