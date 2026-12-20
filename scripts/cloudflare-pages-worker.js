@@ -169,7 +169,7 @@ const handleCandidateContact = async (request, env) => {
     ["CV attachment", attachment ? attachment.filename : "Not attached"]
   ].filter(([, value]) => value);
 
-  const textBody = fields.map(([label, value]) => label + ":\\n" + value).join("\\n\\n");
+  const textBody = fields.map(([label, value]) => label + ":\n" + value).join("\n\n");
   const htmlBody = fields.map(([label, value]) =>
     "<p><strong>" + htmlEscape(label) + ":</strong><br><span style='white-space:pre-wrap'>" + htmlEscape(value) + "</span></p>"
   ).join("");
