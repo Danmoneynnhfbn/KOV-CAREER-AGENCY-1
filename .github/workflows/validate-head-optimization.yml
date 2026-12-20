@@ -185,7 +185,7 @@ jobs:
 
           def normalize_expected_cache_versions(value):
               value = re.sub(r"(/assets/kov-site-header\.bundle\.js)\?v=\d+", r"\1?v=9", value)
-              value = re.sub(r"(/assets/uniform-footer\.js)\?v=\d+", r"\1?v=15", value)
+              value = re.sub(r"(/assets/uniform-footer\.js)\?v=\d+", r"\1?v=16", value)
               value = re.sub(r"(/?css/kov-global-redesign\.css)\?v=\d+", r"\1?v=32", value)
               value = re.sub(r"(/?css/kov-homepage\.css)\?v=\d+", r"\1?v=15", value)
               value = re.sub(r"(/?assets/kov-global-interactions\.js)\?v=\d+", r"\1?v=11", value)

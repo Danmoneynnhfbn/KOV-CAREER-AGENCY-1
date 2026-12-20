@@ -214,8 +214,9 @@
       duplicateSection.remove();
     });
 
-    // Keep rendered FAQs concise even when legacy pages contain several blocks.
-    [...primaryList.querySelectorAll(':scope > details')].slice(6).forEach((details) => details.remove());
+    // Keep the shared FAQ treatment concise without truncating the updated service and About FAQs.
+    const MAX_VISIBLE_FAQ_ITEMS = 8;
+    [...primaryList.querySelectorAll(':scope > details')].slice(MAX_VISIBLE_FAQ_ITEMS).forEach((details) => details.remove());
   }
 
   const footer = document.createElement('footer');
