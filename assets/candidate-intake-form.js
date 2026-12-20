@@ -23,12 +23,11 @@
   }
   function syncCvAndProfileRequirement() {
     if (!(cvInput instanceof HTMLInputElement) || !(profileInput instanceof HTMLInputElement)) return;
-    const hasCv = cvInput.files && cvInput.files.length > 0;
-    profileInput.required = !hasCv;
-    cvInput.required = !profileInput.value.trim();
-    const message = !hasCv && !profileInput.value.trim() ? "Please upload your CV or provide a professional profile link." : "";
-    profileInput.setCustomValidity(message);
-    cvInput.setCustomValidity(message);
+    // CV and professional profile are optional for an initial inquiry.
+    cvInput.required = false;
+    profileInput.required = false;
+    profileInput.setCustomValidity("");
+    cvInput.setCustomValidity("");
   }
   if (service instanceof HTMLSelectElement) service.addEventListener("change", syncRepresentationFields);
   if (cvInput instanceof HTMLInputElement) cvInput.addEventListener("change", syncCvAndProfileRequirement);
