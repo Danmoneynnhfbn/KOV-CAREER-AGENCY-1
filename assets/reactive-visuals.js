@@ -169,7 +169,7 @@
     canvas.append(media);
     figure.dataset.kovReactive = 'true';
 
-    config.points.forEach((point) => createHotspot(canvas, point));
+    if (config.kind !== 'network') config.points.forEach((point) => createHotspot(canvas, point));
 
   };
 
