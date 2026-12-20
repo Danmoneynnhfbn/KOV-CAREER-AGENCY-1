@@ -45,7 +45,7 @@ body:not(.backend-page):not(.admin-page) main > * > * {
 .two-sided-page.seo-landing-page main > .kov-section + .kov-section {
   margin-block-start: clamp(.5rem, 1.4vw, 1.2rem);
 }
-.two-sided-page.seo-landing-page main > .kov-section-heading {
+.two-sided-page.seo-landing-page .kov-section > .kov-section-heading {
   width: 100%;
   max-width: 70rem;
   margin: 0 0 clamp(1rem, 2.1vw, 1.65rem);
