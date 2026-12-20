@@ -151,8 +151,8 @@
             <p>Yes. The work is designed to be discreet, with scope and communication boundaries agreed before outreach begins.</p>
           </details>
           <details class="faq-compact-item">
-            <summary>Does KOV guarantee interviews or jobs?</summary>
-            <p>No. KOV does not guarantee interviews, offers, employment, or timelines. Employers make hiring decisions.</p>
+            <summary>What does a KOV engagement focus on?</summary>
+            <p>Work is organized around your career objective, professional positioning, target research, agreed outreach and practical next steps.</p>
           </details>
           <details class="faq-compact-item">
             <summary>How do fees work?</summary>
@@ -213,6 +213,9 @@
       });
       duplicateSection.remove();
     });
+
+    // Keep rendered FAQs concise even when legacy pages contain several blocks.
+    [...primaryList.querySelectorAll(':scope > details')].slice(6).forEach((details) => details.remove());
   }
 
   const footer = document.createElement('footer');
