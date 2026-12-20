@@ -10,12 +10,12 @@ const primarySitemapXml = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8"
 const primaryRoutes = [...primarySitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)].map((match) => {
   const url = new URL(match[1].trim());
   if (!["www.kovcareeragency.org", "kovcareeragency.org"].includes(url.hostname)) {
-    throw new Error(\`Unexpected sitemap host: \${url.hostname}\`);
+    throw new Error(`Unexpected sitemap host: ${url.hostname}`);
   }
   return decodeURIComponent(url.pathname);
 });
 if (primaryRoutes.length !== 1424) {
-  throw new Error(\`Expected 1,424 approved candidate-site sitemap routes; found \${primaryRoutes.length}\`);
+  throw new Error(`Expected 1,424 approved candidate-site sitemap routes; found ${primaryRoutes.length}`);
 }
 const routes = [...primaryRoutes];
 for (const sitemapPath of ["sitemaps/global-talent.xml", "sitemaps/blog.xml"]) {
@@ -25,7 +25,7 @@ for (const sitemapPath of ["sitemaps/global-talent.xml", "sitemaps/blog.xml"]) {
   for (const match of xml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)) {
     const url = new URL(match[1].trim());
     if (!["www.kovcareeragency.org", "kovcareeragency.org"].includes(url.hostname)) {
-      throw new Error(\`Unexpected independent sitemap host: \${url.hostname}\`);
+      throw new Error(`Unexpected independent sitemap host: ${url.hostname}`);
     }
     routes.push(decodeURIComponent(url.pathname));
   }
@@ -43,7 +43,7 @@ if (routeFilters.length) {
     !routes.some(route => rule.endsWith("*") ? route.startsWith(rule.slice(0, -1)) : route === rule)
   );
   if (missingFilters.length) {
-    throw new Error(\`Layout audit route filters were not found in the published sitemaps: \${missingFilters.join(", ")}\`);
+    throw new Error(`Layout audit route filters were not found in the published sitemaps: ${missingFilters.join(", ")}`);
   }
   routes.splice(0, routes.length, ...selected);
 }
