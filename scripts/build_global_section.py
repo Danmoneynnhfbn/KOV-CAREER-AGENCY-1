@@ -29,16 +29,21 @@ def main():
     for route in routes:
         suffix=route.removeprefix("/global/").strip("/")
         legacy="/global-talent-sourcer" if not suffix else "/"+suffix
+    for route in routes:
+        suffix=route.removeprefix("/global/").strip("/")
+        legacy="/global-talent-sourcer" if not suffix else "/"+suffix
         source=source_root/"global-talent-sourcer.html" if not suffix else source_root/(suffix+".html")
         if not source.is_file():
             raise SystemExit("Missing Global source page: "+str(source))
         document=source.read_text(encoding="utf-8")
         canonical=BASE+route
         # Repoint Global-only URLs, navigation, JSON-LD and canonical references.
-        for old in sorted(dict.fromkeys((legacy, legacy+".html", legacy+"/")), key=len, reverse=True):
-            for original in (BASE+old, "https://kovcareeragency.org"+old, old):
-                pattern=re.escape(original)+r"""(?=$|[/?#'"\s>])"""
-                document=re.sub(pattern,lambda _m: canonical if original.startswith("http") else route,document)
+        for mapped_legacy,mapped_route in sorted(mappings,key=lambda item:len(item[0]),reverse=True):
+            for old in sorted(dict.fromkeys((mapped_legacy,mapped_legacy+".html",mapped_legacy+"/")),key=len,reverse=True):
+                for original in (BASE+old,"https://kovcareeragency.org"+old,old):
+                    pattern=re.escape(original)+r"""(?=$|[/?#'"\s>])"""
+                    replacement=BASE+mapped_route if original.startswith("http") else mapped_route
+                    document=re.sub(pattern,lambda _m:replacement,document)
         canonical_re=re.compile(r'(<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\'])[^"\']+(["\'][^>]*>)',re.I)
         if canonical_re.search(document):
             document=canonical_re.sub(lambda m:m.group(1)+canonical+m.group(2),document,count=1)
