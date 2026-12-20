@@ -7,6 +7,33 @@ const htmlEscape = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => 
 
 const plain = (value, max = 4000) => String(value ?? "").trim().slice(0, max);
 
+const fileMatchesExtension = (bytes, extension) => {
+  if (extension === "pdf") {
+    return bytes.length >= 5 &&
+      bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 &&
+      bytes[3] === 0x46 && bytes[4] === 0x2d;
+  }
+
+  if (extension === "doc") {
+    const signature = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+    return signature.every((value, index) => bytes[index] === value);
+  }
+
+  if (extension === "docx") {
+    return bytes.length >= 4 &&
+      bytes[0] === 0x50 && bytes[1] === 0x4b &&
+      bytes[2] === 0x03 && bytes[3] === 0x04;
+  }
+
+  return false;
+};
+
+const CV_CONTENT_TYPES = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+};
+
 export async function onRequestPost({ request, env }) {
   const origin = request.headers.get("Origin");
   const requestUrl = new URL(request.url);
@@ -44,6 +71,8 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: "Please complete all required fields and accept the privacy notice." }, { status: 422 });
   }
 
+  // This is the public contact form's optional email attachment flow.
+  // It is separate from backend_api.py's authenticated candidate-account CV storage endpoint.
   const cv = form.get("cv_file");
   const hasCv = cv instanceof File && cv.size > 0;
 
@@ -51,17 +80,42 @@ export async function onRequestPost({ request, env }) {
   if (hasCv) {
     const filename = cv.name.replace(/[\\/]/g, "_").slice(0, 180);
     const extension = filename.split(".").pop()?.toLowerCase();
-    const allowed = new Set(["pdf", "doc", "docx"]);
-    if (!allowed.has(extension) || cv.size > MAX_CV_BYTES) {
-      return Response.json({ error: "CV must be a PDF, DOC or DOCX file no larger than 8 MB." }, { status: 413 });
+
+    if (!Object.hasOwn(CV_CONTENT_TYPES, extension)) {
+      return Response.json(
+        { error: "CV format not supported. Please upload a PDF, DOC or DOCX file." },
+        { status: 415 }
+      );
     }
+
+    if (cv.size > MAX_CV_BYTES) {
+      return Response.json(
+        { error: "Your CV is larger than 8 MB. Please upload a smaller PDF, DOC or DOCX file." },
+        { status: 413 }
+      );
+    }
+
     const bytes = new Uint8Array(await cv.arrayBuffer());
     if (!bytes.length) {
       return Response.json({ error: "The CV file appears to be empty. Please select another file." }, { status: 422 });
     }
+
+    if (!fileMatchesExtension(bytes, extension)) {
+      return Response.json(
+        { error: "The file contents do not match the selected PDF, DOC or DOCX file type." },
+        { status: 415 }
+      );
+    }
+
     let binary = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    attachment = { filename, content: btoa(binary) };
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    attachment = {
+      filename,
+      content: btoa(binary),
+      content_type: CV_CONTENT_TYPES[extension]
+    };
   }
 
   const serviceLabels = {
@@ -116,7 +170,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!resendResponse.ok) {
-    // Do not expose Resend's response or secrets to the visitor.
+    // Keep provider details out of the public response while retaining a safe diagnostic.
+    console.error("KOV contact email rejected by Resend", { status: resendResponse.status });
     return Response.json({ error: "Email delivery failed. Please try again later or email daniel@kovcareeragency.org." }, { status: 502 });
   }
 
