@@ -12,6 +12,33 @@
   status.setAttribute("aria-live", "polite");
   form.appendChild(status);
 
+  const responseMessage = (body) => {
+    const raw = String(body || "").trim();
+    if (!raw) return "";
+
+    try {
+      const parsed = JSON.parse(raw);
+      const message = parsed && (parsed.error || parsed.detail || parsed.message);
+      if (typeof message === "string" && message.trim()) return message.trim();
+    } catch {
+      // The server or edge platform may return HTML instead of JSON.
+    }
+
+    if (typeof DOMParser !== "undefined" && /<\/?(?:html|body|main|title|h1|p)\b/i.test(raw)) {
+      try {
+        const parsedHtml = new DOMParser().parseFromString(raw, "text/html");
+        parsedHtml.querySelectorAll("script, style, noscript").forEach((node) => node.remove());
+        const bodyText = (parsedHtml.body?.textContent || "").replace(/\s+/g, " ").trim();
+        const titleText = (parsedHtml.title || "").replace(/\s+/g, " ").trim();
+        return (bodyText || titleText).slice(0, 400);
+      } catch {
+        // Fall through to the plain-text fallback.
+      }
+    }
+
+    return raw.replace(/\s+/g, " ").slice(0, 400);
+  };
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     status.classList.add("hidden");
@@ -29,17 +56,41 @@
     }
 
     try {
-      // FormData includes cv_file when selected. When no file is selected,
-      // the inquiry is still submitted normally.
+      // The public contact endpoint receives the inquiry and optional CV together.
+      // It does not call the authenticated candidate-account CV upload endpoint.
       const response = await fetch(form.action, {
         method: "POST",
         body: new FormData(form),
         headers: { Accept: "application/json" }
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(result.error || "Your inquiry could not be sent. Please try again.");
+
+      const body = await response.text();
+      let result = null;
+      try {
+        result = body ? JSON.parse(body) : null;
+      } catch {
+        result = null;
       }
+
+      if (!response.ok) {
+        const detail = responseMessage(body);
+        throw new Error(
+          (result && (result.error || result.detail || result.message)) ||
+          detail ||
+          `The server returned an error (HTTP ${response.status}). Please try again or email daniel@kovcareeragency.org.`
+        );
+      }
+
+      if (!result || typeof result !== "object") {
+        const detail = responseMessage(body);
+        throw new Error(
+          detail
+            ? `The server returned an unexpected response: ${detail}`
+            : "The server returned an unreadable response. Your inquiry may not have been sent. Please email daniel@kovcareeragency.org."
+        );
+      }
+
+      if (result.error) throw new Error(result.error);
 
       status.textContent = result.message || "Your career inquiry has been sent successfully.";
       status.className = "mt-4 border border-green-700 bg-green-50 p-4 text-center text-sm font-semibold text-green-900";
