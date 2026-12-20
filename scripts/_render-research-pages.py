@@ -346,6 +346,14 @@ def render_html(page: dict) -> str:
             ("Contact", "/contact.html"),
         ]
     )
+    canonical = page.get("canonical", "")
+    page_family_class = (
+        "kov-family-occupations" if canonical.startswith("/roles/")
+        else "kov-family-industries" if canonical.startswith("/industries/")
+        else "kov-family-markets" if canonical.startswith("/markets/")
+        else "kov-family-resources" if canonical.startswith("/resources/")
+        else "kov-family-information"
+    )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -364,11 +372,13 @@ def render_html(page: dict) -> str:
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="{esc(page["title"])}">
   <meta name="twitter:description" content="{esc(page["description"])}">
+  <link rel="stylesheet" href="/css/kov-global-redesign.css?v=32" data-kov-global-redesign>
+  <link rel="stylesheet" href="/css/kov-generated-layout.css?v=1" data-kov-generated-layout>
   <meta property="og:image" content="{esc(BASE_URL + "/preview.png")}">
   <meta name="twitter:image" content="{esc(BASE_URL + "/preview.png")}">
   <script type="application/ld+json">{schema}</script>
 </head>
-<body>
+<body class="ceo-page {page_family_class}">
   <div class="ceo-progress" data-reading-progress aria-hidden="true"></div>
   <header class="ceo-site-header">
     <div class="ceo-shell ceo-header-inner">
