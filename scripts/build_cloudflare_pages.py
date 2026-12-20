@@ -141,6 +141,15 @@ def main() -> None:
             destination.write_text(html, encoding="utf-8")
         copied += 1
 
+    # Build the standalone Global Talent section and static editorial blog.
+    for builder_name in ("build_global_section.py", "build_blog_pages.py"):
+        builder_path = ROOT / "scripts" / builder_name
+        subprocess.run(
+            [sys.executable, str(builder_path), "--source-root", str(ROOT), "--output-root", str(OUT)],
+            cwd=str(ROOT),
+            check=True,
+        )
+
     # Replace the staged homepage body from a private development fragment.
     # The large source index.html, its original HEAD and embedded discovery data
     # remain unchanged; this transformation affects only dist/index.html.

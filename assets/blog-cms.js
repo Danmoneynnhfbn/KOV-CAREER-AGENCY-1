@@ -290,37 +290,33 @@
   async function renderPublicBlog() {
     const root = document.getElementById('blog-public-root');
     if (!root) return;
-
     let posts;
     try {
-      posts = getVisiblePosts(await readPosts())
-        .filter((post) => !/candidate-submitted review/i.test(post.content));
+      const response = await fetch('/data/blog-posts.json', {
+        headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store'
+      });
+      if (!response.ok) throw new Error(`The published article feed returned HTTP ${response.status}.`);
+      const payload = await response.json();
+      if (!Array.isArray(payload)) throw new Error('The published article feed has an invalid format.');
+      posts = getVisiblePosts(payload).filter((post) => post.type === 'editorial');
     } catch (error) {
-      root.innerHTML = `<div class="empty-state"><h2>Unable to load blog posts</h2><p>${escapeHtml(error.message)}</p></div>`;
+      root.innerHTML = `<div class="empty-state"><h2>Articles are temporarily unavailable</h2><p>${escapeHtml(error.message)}</p></div>`;
       return;
     }
-
     if (!posts.length) {
-      root.innerHTML = document.querySelector('.blog-featured-video') ? '' : '<div class="empty-state"><h2>No posts yet</h2></div>';
+      root.innerHTML = '<div class="empty-state"><h2>No articles are currently published</h2><p>Please check back for new career guidance.</p></div>';
       return;
     }
-
-    root.innerHTML = posts
-      .map((post) => {
-        return `
-        <article class="blog-post">
-          ${post.image ? `<img src="${post.image}" alt="${escapeHtml(post.title)}" class="blog-image" />` : ''}
-          ${post.video ? `<div class="blog-video-wrap"><video class="blog-video" controls playsinline preload="metadata" src="${escapeHtml(post.video)}">${post.subtitles ? `<track kind="subtitles" src="${escapeHtml(post.subtitles)}" srclang="${escapeHtml(post.subtitleLanguage)}" label="${escapeHtml(post.subtitleLabel)}" default />` : ''}</video><button type="button" class="blog-video-mute" data-video-mute aria-pressed="false">Mute</button></div>` : ''}
-          <div class="blog-copy">
-            <p class="meta">Published ${formatDate(post.publishedAt)}</p>
-            <h2>${escapeHtml(post.title)}</h2>
-            <div class="rich-content">${post.content}</div>
-          </div>
-        </article>
-      `;
-      })
-      .join('');
-    bindVideoMuteButtons(root);
+    root.innerHTML = posts.map((post) => {
+      const href = typeof post.url === 'string' && post.url.startsWith('/blog/') ? post.url : '/blog.html';
+      return `
+        <article class="blog-post"><div class="blog-copy">
+          <p class="meta">${escapeHtml(post.category || 'Career Insights')} · Published ${formatDate(post.publishedAt)}</p>
+          <h2><a href="${escapeHtml(href)}">${escapeHtml(post.title)}</a></h2>
+          <p class="blog-excerpt">${escapeHtml(post.excerpt || '')}</p>
+          <p><a class="blog-read-more" href="${escapeHtml(href)}">Read the article <span aria-hidden="true">→</span></a></p>
+        </div></article>`;
+    }).join('');
   }
 
   let postsById = {};

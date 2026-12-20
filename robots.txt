@@ -1019,3 +1019,4 @@ Allow: /
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Sitemap: https://www.kovcareeragency.org/sitemap.xml
 Sitemap: https://www.kovcareeragency.org/sitemaps/global-talent.xml
+Sitemap: https://www.kovcareeragency.org/sitemaps/blog.xml
