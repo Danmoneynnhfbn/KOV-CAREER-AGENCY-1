@@ -1,0 +1,29 @@
+name: Production HTTP smoke test
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kov-production-http-smoke
+  cancel-in-progress: false
+
+jobs:
+  production-smoke:
+    name: Verify live Cloudflare Pages routes and SEO
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out production source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify deployed routes, articles, sitemaps and redirects
+        run: python scripts/smoke_test_live_production.py
