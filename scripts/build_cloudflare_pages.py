@@ -42,6 +42,24 @@ COMPRESS_AS = {
     Path("data/taxonomy/verified-expanded-taxonomy.json"),
 }
 
+def inject_shared_layout_stylesheet(output_root: Path) -> int:
+    """Attach shared generated-page layout rules to each staged HTML page once."""
+    marker = "data-kov-generated-layout"
+    stylesheet = '<link rel="stylesheet" href="/css/kov-generated-layout.css?v=1" data-kov-generated-layout>'
+    updated = 0
+    for html_path in output_root.rglob("*.html"):
+        html = html_path.read_text(encoding="utf-8")
+        if marker in html:
+            continue
+        head_close = re.search(r"</head\\s*>", html, re.I)
+        if not head_close:
+            continue
+        html = html[:head_close.start()] + stylesheet + "\\n" + html[head_close.start():]
+        html_path.write_text(html, encoding="utf-8")
+        updated += 1
+    return updated
+
+
 def main() -> None:
     subprocess.run([sys.executable, str(ROOT / "scripts" / "validate_sitemap.py")], cwd=str(ROOT), check=True)
     # Build the React homepage/header bundle from source before copying assets.
@@ -205,6 +223,10 @@ def main() -> None:
         cwd=str(ROOT),
         check=True,
     )
+    # One shared layout stylesheet fixes centering and vertical rhythm across all
+    # published template families without editing generated HTML source files.
+    layout_pages_updated = inject_shared_layout_stylesheet(OUT)
+    print(f"Attached shared centering and spacing styles to {layout_pages_updated:,} staged HTML pages.")
 
     # Fail closed if private/internal documentation enters the deployable output.
     if (OUT / "docs").exists():
