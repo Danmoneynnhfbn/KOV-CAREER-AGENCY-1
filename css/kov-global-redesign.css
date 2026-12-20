@@ -1893,3 +1893,89 @@ header:has(.kov-ai-ticker) { position: relative !important; padding-top: 0 !impo
  .kov-react-nav__brand,.kov-react-nav__mobile-toggle { flex-shrink:0; }
  .kov-react-nav__links { max-width:100vw; }
 }
+
+
+/* Individual Career Services catalogue: fix cramped mobile two-column cards and form controls. */
+@media (max-width: 48rem) {
+  body:has(#individual-career-services) #individual-career-services {
+    box-sizing: border-box;
+    width: 100%;
+    padding-inline: 1.1rem;
+  }
+  body:has(#individual-career-services) #individual-career-services .kov-service-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+    width: 100%;
+  }
+  body:has(#individual-career-services) #individual-career-services .kov-service-card {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 1.35rem 0 1.5rem;
+  }
+  body:has(#individual-career-services) #individual-career-services .kov-service-card h3 {
+    max-width: 100%;
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+    line-height: 1.16;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  body:has(#individual-career-services) #individual-career-services .kov-service-card p {
+    max-width: 68ch;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  body:has(#individual-career-services) .service-fit-tool {
+    box-sizing: border-box;
+    width: calc(100% - 2.2rem);
+    margin-inline: auto;
+    padding: 1.5rem 1.1rem;
+  }
+  body:has(#individual-career-services) .service-fit-tool .kov-copy label {
+    display: block;
+    margin: 1rem 0 .55rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  body:has(#individual-career-services) #service-fit-objective {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 3rem;
+    max-width: 100%;
+    padding: .7rem .8rem;
+    border: 1px solid #bdcbc7;
+    background: #fffefa;
+    color: #17313b;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  body:has(#individual-career-services) #service-fit-submit {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    margin-top: .9rem;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  body:has(#individual-career-services) .service-fit-result {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  body:has(#individual-career-services) .kov-section,
+  body:has(#individual-career-services) .kov-section-heading,
+  body:has(#individual-career-services) .kov-copy {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body:has(#individual-career-services) .kov-section-heading h2 {
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+    line-height: 1.08;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
