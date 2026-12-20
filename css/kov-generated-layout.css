@@ -1,0 +1,175 @@
+/* KOV generated-page layout: shared centering and vertical rhythm.
+   Loaded across the published site by build_cloudflare_pages.py. */
+:root {
+  --kov-layout-gutter: clamp(1rem, 3.8vw, 2.45rem);
+  --kov-layout-wide: 86rem;
+  --kov-layout-section-space: clamp(2rem, 4.2vw, 3.65rem);
+}
+
+/* Avoid intrinsic-width children pushing reusable page layouts off-centre. */
+body:not(.backend-page):not(.admin-page) main,
+body:not(.backend-page):not(.admin-page) main > *,
+body:not(.backend-page):not(.admin-page) main > * > * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* SEO/category template: one centred page frame for roles, industries,
+   markets, services and other records rendered by generate-seo-pages.js. */
+.two-sided-page.seo-landing-page {
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+.two-sided-page.seo-landing-page main {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+.two-sided-page.seo-landing-page main > :where(nav.kov-breadcrumb, .kov-hero, .kov-section, .kov-final-cta) {
+  box-sizing: border-box;
+  width: min(calc(100% - 2 * var(--kov-layout-gutter)), var(--kov-layout-wide));
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+.two-sided-page.seo-landing-page main > .kov-hero {
+  margin-block: clamp(1.75rem, 4vw, 3.4rem) 0;
+}
+.two-sided-page.seo-landing-page main > .kov-section {
+  padding-block: var(--kov-layout-section-space);
+  border-top: 1px solid #dce5e2;
+}
+.two-sided-page.seo-landing-page main > .kov-section + .kov-section {
+  margin-block-start: clamp(.5rem, 1.4vw, 1.2rem);
+}
+.two-sided-page.seo-landing-page main > .kov-section-heading {
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 0 clamp(1rem, 2.1vw, 1.65rem);
+}
+.two-sided-page.seo-landing-page .kov-section-heading h2 {
+  max-width: 22ch;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.two-sided-page.seo-landing-page .kov-copy {
+  width: 100%;
+  max-width: 72ch;
+  line-height: 1.78;
+}
+.two-sided-page.seo-landing-page .kov-copy > * + * {
+  margin-block-start: 1rem;
+}
+.two-sided-page.seo-landing-page .kov-copy > h3 {
+  margin-block: 1.7rem .65rem;
+  line-height: 1.25;
+}
+.two-sided-page.seo-landing-page .kov-directory-facts,
+.two-sided-page.seo-landing-page .kov-directory-links,
+.two-sided-page.seo-landing-page .seo-related-links,
+.two-sided-page.seo-landing-page .kov-guide-table-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+.two-sided-page.seo-landing-page .kov-guide-table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+.two-sided-page.seo-landing-page main > .kov-final-cta {
+  margin-block: clamp(2.5rem, 5vw, 4.5rem);
+  padding: clamp(2rem, 4.3vw, 3.8rem);
+}
+
+/* Research role/industry templates already use .ceo-shell; this rule makes
+   that shell consistent and gives every generated content section breathing room. */
+body.ceo-page main {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+body.ceo-page .ceo-shell {
+  box-sizing: border-box;
+  width: min(calc(100% - 2 * var(--kov-layout-gutter)), var(--kov-layout-wide));
+  max-width: var(--kov-layout-wide);
+  min-width: 0;
+  margin-inline: auto;
+}
+body.ceo-page main > .ceo-hero {
+  width: 100%;
+  margin-inline: 0;
+}
+body.ceo-page .ceo-reading-layout {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  width: min(calc(100% - 2 * var(--kov-layout-gutter)), var(--kov-layout-wide));
+  max-width: var(--kov-layout-wide);
+  margin: clamp(2.5rem, 5.2vw, 4.8rem) auto;
+}
+body.ceo-page .ceo-prose {
+  width: 100%;
+  max-width: 72ch;
+  min-width: 0;
+}
+body.ceo-page .ceo-content-section {
+  box-sizing: border-box;
+  min-width: 0;
+  margin-block: 0;
+  padding-block: clamp(1.65rem, 3.2vw, 2.6rem);
+  border-top: 1px solid #dce5e2;
+}
+body.ceo-page .ceo-content-section > :first-child {
+  margin-block-start: 0;
+}
+body.ceo-page .ceo-content-section > :last-child {
+  margin-block-end: 0;
+}
+body.ceo-page .ceo-content-section > h2 {
+  margin: 0 0 1rem;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+body.ceo-page .ceo-content-section > * + * {
+  margin-block-start: 1rem;
+}
+body.ceo-page .ceo-content-section > h2 + * {
+  margin-block-start: 0;
+}
+body.ceo-page .ceo-end-cta {
+  margin-block-start: clamp(2rem, 4vw, 3rem);
+  padding: clamp(1.6rem, 3.4vw, 2.6rem);
+}
+
+/* Compact the same rhythm without removing the content-width guardrails. */
+@media (max-width: 48rem) {
+  :root {
+    --kov-layout-gutter: 1.1rem;
+    --kov-layout-section-space: 2rem;
+  }
+  .two-sided-page.seo-landing-page main > .kov-hero {
+    margin-block: 1.25rem 0;
+  }
+  .two-sided-page.seo-landing-page main > .kov-section {
+    padding-block: 2rem;
+  }
+  .two-sided-page.seo-landing-page main > .kov-final-cta {
+    padding: 1.6rem 1.25rem;
+  }
+  body.ceo-page .ceo-reading-layout {
+    display: block;
+    margin-block: 2.5rem;
+  }
+  body.ceo-page .ceo-toc {
+    position: static;
+    margin-block-end: 2rem;
+  }
+  body.ceo-page .ceo-content-section {
+    padding-block: 1.6rem;
+  }
+}
