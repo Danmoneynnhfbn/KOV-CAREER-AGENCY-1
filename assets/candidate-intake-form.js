@@ -91,6 +91,11 @@
       }
 
       if (result.error) throw new Error(result.error);
+      if (result.status !== "received") {
+        throw new Error(
+          result.message || "The server did not confirm receipt of your inquiry. Please email daniel@kovcareeragency.org."
+        );
+      }
 
       status.textContent = result.message || "Your career inquiry has been sent successfully.";
       status.className = "mt-4 border border-green-700 bg-green-50 p-4 text-center text-sm font-semibold text-green-900";
