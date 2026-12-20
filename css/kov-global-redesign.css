@@ -1738,14 +1738,14 @@ body:not(.backend-page):not(.admin-page) [class~="ml-5"] { margin-left: 1.25rem;
 
 
 /* KOV AI announcement: pinned flush to the top edge, above the shared navbar. */
-.kov-ai-ticker {
-  position: fixed !important;
+ .kov-ai-ticker {
+  position: absolute !important;
   inset: 0 0 auto 0 !important;
   z-index: 10050 !important;
   display: block;
   box-sizing: border-box;
   width: 100%;
-  height: 2.3rem;
+  height: 1.55rem;
   overflow: hidden;
   border: 0;
   border-bottom: 1px solid #e8e2d8;
@@ -1755,7 +1755,9 @@ body:not(.backend-page):not(.admin-page) [class~="ml-5"] { margin-left: 1.25rem;
   isolation: isolate;
   box-shadow: 0 2px 8px rgb(28 37 40 / 4%);
 }
-body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
+/* The ticker overlays the header edge; it must not add a separate page-height row. */
+body:has(.kov-ai-ticker) { padding-top: 0 !important; }
+header:has(.kov-ai-ticker) { position: relative !important; padding-top: 0 !important; }
 .kov-ai-ticker::after {
   position: absolute;
   inset-block: 0;
@@ -1779,8 +1781,8 @@ body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
   flex: 0 0 auto;
   align-items: center;
   gap: .9rem;
-  min-height: 2.3rem;
-  padding-inline: 1.5rem;
+  min-height: 1.55rem;
+  padding-inline: 1rem;
   white-space: nowrap;
 }
 .kov-ai-ticker__eyebrow {
@@ -1789,7 +1791,7 @@ body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
   border: 1px solid rgb(238 157 91 / 65%);
   border-radius: 999px;
   padding: .18rem .52rem;
-  color: #ffb276;
+  color: #a9653d;
   font-size: .58rem;
   font-weight: 800;
   letter-spacing: .16em;
@@ -1797,7 +1799,7 @@ body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
   text-transform: uppercase;
 }
 .kov-ai-ticker__message {
-  color: #f3f5f4;
+  color: #425158;
   font-size: .76rem;
   font-weight: 450;
   letter-spacing: .01em;
@@ -1819,7 +1821,7 @@ body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
   transform: translate(2px,-2px);
 }
 .kov-ai-ticker__separator {
-  color: #e89450;
+  color: #b96d3e;
   font-size: .95rem;
 }
 .kov-ai-ticker:hover .kov-ai-ticker__track,
@@ -1827,7 +1829,7 @@ body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
   animation-play-state: paused;
 }
 .kov-ai-ticker:focus-visible {
-  outline: 2px solid #ffb276;
+  outline: 2px solid #b96d3e;
   outline-offset: -3px;
 }
 @keyframes kov-ai-ticker-scroll {
@@ -1835,15 +1837,16 @@ body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
 }
 @media (max-width: 48rem) {
   .kov-ai-ticker {
-    height: 2.2rem;
+    height: 1.55rem;
   }
+  body:has(.kov-ai-ticker) { padding-top: 0 !important; }
   .kov-ai-ticker__track {
     animation-duration: 31s;
   }
   .kov-ai-ticker__group {
     gap: .7rem;
-    min-height: 2.2rem;
-    padding-inline: 1.15rem;
+    min-height: 1.55rem;
+    padding-inline: .8rem;
   }
   .kov-ai-ticker__message {
     font-size: .7rem;
@@ -1855,7 +1858,7 @@ body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
 @media (prefers-reduced-motion: reduce) {
   .kov-ai-ticker {
     height: auto;
-    min-height: 2.3rem;
+    min-height: 1.55rem;
     overflow-x: auto;
   }
   .kov-ai-ticker__track {
@@ -1871,8 +1874,8 @@ body:has(.kov-ai-ticker) { padding-top: 2.3rem !important; }
   .kov-ai-ticker__group:not(.kov-ai-ticker__group--duplicate) {
     justify-content: center;
     flex-wrap: wrap;
-    min-height: 2.3rem;
-    padding-block: .35rem;
+    min-height: 1.55rem;
+    padding-block: .15rem;
     white-space: normal;
     text-align: center;
   }
