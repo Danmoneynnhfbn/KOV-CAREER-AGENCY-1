@@ -59,3 +59,19 @@
   .ka-authority-augment .ka-aug-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .ka-authority-augment table{min-width:620px;table-layout:auto}
 }
+
+/* Shared mobile quality pass across all standalone KOV service pages */
+@media(max-width:600px){
+  .ka-authority-augment{padding-left:16px;padding-right:16px}
+  .ka-authority-augment .ka-aug-section{padding-top:26px;padding-bottom:26px}
+  .ka-authority-augment .ka-aug-section h2{font-size:clamp(24px,7vw,29px);line-height:1.15;overflow-wrap:anywhere}
+  .ka-authority-augment .ka-aug-section h3{font-size:clamp(18px,5.2vw,22px);line-height:1.25;overflow-wrap:anywhere}
+  .ka-authority-augment .ka-aug-section p,.ka-authority-augment .ka-aug-section li{font-size:15px;line-height:1.7}
+  .ka-authority-augment .ka-aug-grid{grid-template-columns:minmax(0,1fr)!important;gap:16px}
+  .ka-authority-augment .ka-aug-card{min-width:0;overflow-wrap:anywhere}
+  .ka-authority-augment .ka-aug-table-wrap{max-width:100%;overflow-x:auto}
+  .ka-authority-augment .ka-aug-table-wrap table{min-width:560px}
+  .ka-authority-augment .ka-aug-note{padding:20px 18px;font-size:15px;line-height:1.7}
+  .ka-authority-augment .ka-aug-faq-section details{padding:14px 0}
+  .ka-authority-augment .ka-aug-faq-section summary{font-size:15px;line-height:1.5}
+}
