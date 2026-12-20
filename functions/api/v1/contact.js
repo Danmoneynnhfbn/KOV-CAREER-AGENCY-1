@@ -37,20 +37,11 @@ export async function onRequestPost({ request, env }) {
   const professionalStatus = plain(form.get("professional_status"), 120);
   const serviceInterest = plain(form.get("service_interest"), 120);
   const careerGoals = plain(form.get("career_goals"), 4000);
-  const expectations = plain(form.get("expectations_from_kov"), 4000);
-  const profileUrl = plain(form.get("professional_profile_url"), 500);
-  const professionTitle = plain(form.get("profession_or_target_title"), 200);
-  const salaryRange = plain(form.get("expected_salary_range"), 160);
-  const careerDirection = plain(form.get("desired_career_direction"), 3000);
   const privacyConsent = plain(form.get("privacy_consent"), 10);
 
   if (!fullName || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !phone || !country ||
-      !professionalStatus || !serviceInterest || !careerGoals || !expectations || privacyConsent !== "yes") {
+      !professionalStatus || !serviceInterest || !careerGoals || privacyConsent !== "yes") {
     return Response.json({ error: "Please complete all required fields and accept the privacy notice." }, { status: 422 });
-  }
-
-  if (profileUrl && !/^https?:\/\//i.test(profileUrl)) {
-    return Response.json({ error: "Please enter a valid professional profile URL beginning with https:// or http://." }, { status: 422 });
   }
 
   const cv = form.get("cv_file");
@@ -92,12 +83,7 @@ export async function onRequestPost({ request, env }) {
     ["Professional status", professionalStatus],
     ["Service interested in", serviceLabels[serviceInterest] || serviceInterest],
     ["Career goals", careerGoals],
-    ["Expectations from KOV", expectations],
-    ["Professional profile", profileUrl || "Not supplied"],
-    ["CV attachment", attachment ? attachment.filename : "Not attached"],
-    ["Profession / current or target title", professionTitle],
-    ["Expected salary range and currency", salaryRange],
-    ["Desired career direction, roles or industries", careerDirection]
+    ["CV attachment", attachment ? attachment.filename : "Not attached"]
   ].filter(([, value]) => value);
 
   const textBody = fields.map(([label, value]) => label + ":\n" + value).join("\n\n");
