@@ -26,7 +26,12 @@ jobs:
         run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Build production-equivalent output for layout audit
+        run: python scripts/build_cloudflare_pages.py
       - name: Audit layout at mobile, tablet and desktop widths
+        env:
+          KOV_LAYOUT_ROOT: dist
+          KOV_LAYOUT_ROUTE_FILTERS: ${{ github.event_name == 'pull_request' && '/,/services.html,/candidate-services.html,/pricing.html,/resume-cv-writing.html,/about.html,/blog.html,/markets/executive-job-search-dubai.html,/markets/executive-job-search-uae.html,/markets/executive-career-support-saudi-arabia.html,/markets/executive-job-search-london.html,/markets/executive-job-search-africa.html,/markets/executive-career-support-australia.html,/global/*,/blog/*' || '' }}
         run: node development/visual-qa/check-layout-integrity.cjs
       - name: Upload layout audit report
         if: always()

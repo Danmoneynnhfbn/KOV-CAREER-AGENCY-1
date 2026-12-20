@@ -2,22 +2,50 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
-const root = path.resolve(__dirname, "../..");
+const repoRoot = path.resolve(__dirname, "../..");
+const root = path.resolve(process.env.KOV_LAYOUT_ROOT || repoRoot);
 const port = 8777;
 const mime = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".webp":"image/webp", ".avif":"image/avif", ".woff2":"font/woff2" };
-const sitemapXml = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
-const routes = [...sitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)].map((match) => {
+const primarySitemapXml = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
+const primaryRoutes = [...primarySitemapXml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)].map((match) => {
   const url = new URL(match[1].trim());
   if (!["www.kovcareeragency.org", "kovcareeragency.org"].includes(url.hostname)) {
-    throw new Error(`Unexpected sitemap host: ${url.hostname}`);
+    throw new Error(\`Unexpected sitemap host: \${url.hostname}\`);
   }
   return decodeURIComponent(url.pathname);
 });
-if (routes.length !== 1424) {
-  throw new Error(`Expected 1,424 approved public sitemap routes; found ${routes.length}`);
+if (primaryRoutes.length !== 1424) {
+  throw new Error(\`Expected 1,424 approved candidate-site sitemap routes; found \${primaryRoutes.length}\`);
+}
+const routes = [...primaryRoutes];
+for (const sitemapPath of ["sitemaps/global-talent.xml", "sitemaps/blog.xml"]) {
+  const fullPath = path.join(root, sitemapPath);
+  if (!fs.existsSync(fullPath)) continue;
+  const xml = fs.readFileSync(fullPath, "utf8");
+  for (const match of xml.matchAll(/<loc>([\s\S]*?)<\/loc>/gi)) {
+    const url = new URL(match[1].trim());
+    if (!["www.kovcareeragency.org", "kovcareeragency.org"].includes(url.hostname)) {
+      throw new Error(\`Unexpected independent sitemap host: \${url.hostname}\`);
+    }
+    routes.push(decodeURIComponent(url.pathname));
+  }
 }
 if (new Set(routes).size !== routes.length) {
-  throw new Error("Duplicate routes found in sitemap.xml");
+  throw new Error("Duplicate routes found across the candidate, Global and blog sitemaps");
+}
+const routeFilters = (process.env.KOV_LAYOUT_ROUTE_FILTERS || "")
+  .split(",").map(value => value.trim()).filter(Boolean);
+if (routeFilters.length) {
+  const selected = routes.filter(route => routeFilters.some(rule =>
+    rule.endsWith("*") ? route.startsWith(rule.slice(0, -1)) : route === rule
+  ));
+  const missingFilters = routeFilters.filter(rule =>
+    !routes.some(route => rule.endsWith("*") ? route.startsWith(rule.slice(0, -1)) : route === rule)
+  );
+  if (missingFilters.length) {
+    throw new Error(\`Layout audit route filters were not found in the published sitemaps: \${missingFilters.join(", ")}\`);
+  }
+  routes.splice(0, routes.length, ...selected);
 }
 const viewports = [{name:"mobile",width:390,height:844},{name:"tablet",width:768,height:1024},{name:"desktop",width:1440,height:1000}];
 
@@ -301,7 +329,7 @@ async function inspect(browser,route,viewport) {
     await new Promise(resolve=>server.close(resolve));
   }
   const report={generatedAt:new Date().toISOString(),routes:routes.length,viewports,checks:results.length,failedChecks:results.filter(x=>x.failures?.length),warningChecks:results.filter(x=>x.warnings?.length),results};
-  const output=path.join(root,"development/visual-qa/layout-integrity-report.json");
+  const output=path.join(repoRoot,"development/visual-qa/layout-integrity-report.json");
   fs.writeFileSync(output,JSON.stringify(report,null,2)+"\n");
   console.log(JSON.stringify({routes:report.routes,checks:report.checks,failures:report.failedChecks.length,warnings:report.warningChecks.length,report:path.relative(root,output),failedChecks:report.failedChecks.map(x=>({route:x.route,viewport:x.viewport,failures:x.failures,overflowElements:x.metrics?.overflowElements?.slice(0,12)}))},null,2));
   if(report.failedChecks.length)process.exitCode=1;
