@@ -43,3 +43,19 @@
 .ka-authority-augment .ka-aug-faq-section details p{font-size:12px}
 @media(max-width:850px){.ka-authority-augment .ka-photo-grid{grid-template-columns:1fr 1fr}.ka-authority-augment .ka-photo-card img{height:220px}}
 @media(max-width:560px){.ka-authority-augment .ka-photo-grid{grid-template-columns:1fr}.ka-authority-augment .ka-photo-card img{height:240px}}
+
+/* Mobile refinement for Private Career Representation page */
+@media(max-width:600px){
+  body:has(.ka-authority-augment) section.relative.overflow-hidden.border-b > .pointer-events-none{opacity:.12;right:-9rem;top:2rem;width:12rem;height:12rem}
+  body:has(.ka-authority-augment) section.relative.overflow-hidden.border-b .grid.max-w-7xl{gap:1.75rem;padding-top:2.6rem;padding-bottom:2.8rem}
+  body:has(.ka-authority-augment) section.relative.overflow-hidden.border-b h1{font-size:clamp(2.65rem,11vw,3.35rem);line-height:.98;letter-spacing:-.04em}
+  body:has(.ka-authority-augment) section.relative.overflow-hidden.border-b p.mt-10{margin-top:1.5rem;font-size:15px;line-height:1.75}
+  body:has(.ka-authority-augment) section.relative.overflow-hidden.border-b .aspect-\\[3\\/4\\]{aspect-ratio:4/3;max-height:340px}
+  body:has(.ka-authority-augment) section.relative.overflow-hidden.border-b img{object-fit:contain;background:#080d15}
+  .ka-authority-augment .ka-aug-hero{padding:22px 18px;gap:18px;border-radius:12px}
+  .ka-authority-augment .ka-aug-hero figure img{max-height:220px}
+  .ka-authority-augment .ka-aug-section{padding:28px 0}
+  .ka-authority-augment .ka-aug-section h2{font-size:26px;line-height:1.16}
+  .ka-authority-augment .ka-aug-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ka-authority-augment table{min-width:620px;table-layout:auto}
+}
