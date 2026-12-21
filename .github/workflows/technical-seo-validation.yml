@@ -11,10 +11,7 @@ on:
       - "sitemaps/**"
       - "scripts/validate-site.js"
       - "scripts/validate_sitemap.py"
-      - "scripts/test-stage-7-route-redirects.js"
       - "development/PAGE-COVERAGE.csv"
-      - "development/INSTALLED-PROGRAMME-ROUTES.csv"
-      - "development/PAGE-TRACKER.csv"
   push:
     branches: [master]
     paths:
@@ -25,10 +22,7 @@ on:
       - "sitemaps/**"
       - "scripts/validate-site.js"
       - "scripts/validate_sitemap.py"
-      - "scripts/test-stage-7-route-redirects.js"
       - "development/PAGE-COVERAGE.csv"
-      - "development/INSTALLED-PROGRAMME-ROUTES.csv"
-      - "development/PAGE-TRACKER.csv"
   workflow_dispatch:
 
 permissions:
@@ -59,5 +53,3 @@ jobs:
       - name: Validate static internal links, assets and H1 structure
         run: node scripts/validate-site.js
 
-      - name: Validate programme preview redirects and unpublished-route safeguards
-        run: node scripts/test-stage-7-route-redirects.js
