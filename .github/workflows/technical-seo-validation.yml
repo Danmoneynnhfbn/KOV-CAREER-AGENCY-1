@@ -1,0 +1,55 @@
+name: Technical SEO validation
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - ".github/workflows/technical-seo-validation.yml"
+      - "_redirects"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "sitemaps/**"
+      - "scripts/validate-site.js"
+      - "scripts/validate_sitemap.py"
+      - "development/PAGE-COVERAGE.csv"
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/technical-seo-validation.yml"
+      - "_redirects"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "sitemaps/**"
+      - "scripts/validate-site.js"
+      - "scripts/validate_sitemap.py"
+      - "development/PAGE-COVERAGE.csv"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  technical-seo:
+    name: Sitemap, canonicals, redirects and internal links
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate sitemap, coverage inventory, canonicals, noindex and redirects
+        run: python scripts/validate_sitemap.py
+
+      - name: Validate static internal links, assets and H1 structure
+        run: node scripts/validate-site.js
+
