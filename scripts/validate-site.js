@@ -55,11 +55,14 @@ walk(root);
 for (const absolutePath of htmlFiles) {
   const pagePath = path.relative(root, absolutePath).split(path.sep).join("/");
   const source = fs.readFileSync(absolutePath, "utf8");
+  const isRedirect = /<meta\b[^>]*http-equiv=["']refresh["']/i.test(source);
   const canonicalHref = source.match(
     /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i
   )?.[1];
   let pageUrl = `https://www.kovcareeragency.org/${pagePath}`;
-  if (canonicalHref) {
+  // Redirect stubs resolve relative destinations from their actual legacy URL,
+  // not from the nested canonical URL they point visitors/search engines toward.
+  if (!isRedirect && canonicalHref) {
     try {
       const canonicalUrl = new URL(canonicalHref, pageUrl);
       if (["www.kovcareeragency.org", "kovcareeragency.org"].includes(canonicalUrl.hostname)) {
@@ -70,7 +73,6 @@ for (const absolutePath of htmlFiles) {
     }
   }
   const h1Count = (source.match(/<h1\b/gi) || []).length;
-  const isRedirect = /<meta\b[^>]*http-equiv=["']refresh["']/i.test(source);
   if (isRedirect) redirectPages += 1;
   else if (h1Count === 1) h1Pages += 1;
   else failures.push(`${pagePath}: expected one H1, found ${h1Count}`);
