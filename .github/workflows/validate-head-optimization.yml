@@ -142,6 +142,10 @@ jobs:
               r'<link\b(?=[^>]*data-kov-ecosystem-style)[^>]*>',
               re.I,
           )
+          generated_layout_style_re = re.compile(
+              r'<link\b(?=[^>]*data-kov-generated-layout)[^>]*>',
+              re.I,
+          )
           head_re = re.compile(r'(<head\b[^>]*>)([\s\S]*?)(</head\s*>)', re.I)
           body_re = re.compile(r'<body\b[^>]*>[\s\S]*?</body\s*>', re.I)
           ecosystem_block_re = re.compile(
@@ -191,6 +195,25 @@ jobs:
               value = re.sub(r"(/?assets/kov-global-interactions\.js)\?v=\d+", r"\1?v=11", value)
               return value
 
+          def named_meta_tags(head_text, expected_name):
+              result = []
+              for match in re.finditer(r"<meta\b[^>]*>", head_text, re.I):
+                  tag = match.group(0)
+                  name = re.search(r"""\bname\s*=\s*(['"])(.*?)\1""", tag, re.I)
+                  if name and name.group(2).casefold() == expected_name.casefold():
+                      result.append(tag)
+              return result
+
+          def head_has_noindex(head_text):
+              for match in re.finditer(r"<meta\b[^>]*>", head_text, re.I):
+                  tag = match.group(0)
+                  name = re.search(r"""\bname\s*=\s*(['"])(.*?)\1""", tag, re.I)
+                  content = re.search(r"""\bcontent\s*=\s*(['"])(.*?)\1""", tag, re.I)
+                  if name and content and name.group(2).casefold() in {"robots", "googlebot", "bingbot"}:
+                      if re.search(r"(?:^|[,;\s])noindex(?:$|[,;\s])", content.group(2), re.I):
+                          return True
+              return False
+
           for page in pages:
               relative = page.relative_to(output).as_posix()
               source = repo / relative
@@ -213,16 +236,33 @@ jobs:
               ):
                   failures.append(f"{relative}: BODY changed beyond the approved global asset cache-version refresh and marked ecosystem module")
 
+              # Permit only the single description deliberately added by Step 3:
+              # the source must have no description, be indexable, and the generated
+              # description must contain 50–158 characters. Existing descriptions
+              # and every other HEAD node remain protected by exact comparison.
+              source_descriptions = named_meta_tags(before_head.group(2), "description")
+              output_descriptions = named_meta_tags(after_head.group(2), "description")
+              after_for_head_comparison = after
+              if not source_descriptions and output_descriptions:
+                  generated_description = output_descriptions[0]
+                  content_match = re.search(r"""\bcontent\s*=\s*(['"])(.*?)\1""", generated_description, re.I)
+                  if head_has_noindex(before_head.group(2)) or len(output_descriptions) != 1 or not content_match or not (50 <= len(content_match.group(2)) <= 158):
+                      failures.append(f"{relative}: invalid or unapproved generated meta description")
+                  else:
+                      after_for_head_comparison = after.replace(generated_description, "", 1)
+
               def protected_head(value):
                   match = head_re.search(value)
                   inner = generated_script.sub("", match.group(2))
                   inner = ecosystem_style_re.sub("", inner)
+                  # Cloudflare Pages intentionally injects this shared stylesheet on staged pages.
+                  inner = generated_layout_style_re.sub("", inner)
                   inner = taxonomy_meta.sub("", inner)
                   inner = re.sub(r'<!--\s*KOV (?:global|page-specific) descriptive metadata[^>]*-->', "", inner, flags=re.I)
                   inner = charset_meta.sub("", inner)
                   return match.group(1) + inner.rstrip() + match.group(3)
 
-              if normalize_expected_cache_versions(protected_head(before)) != normalize_expected_cache_versions(protected_head(after)):
+              if normalize_expected_cache_versions(protected_head(before)) != normalize_expected_cache_versions(protected_head(after_for_head_comparison)):
                   failures.append(f"{relative}: existing HEAD metadata, canonical, robots, social tags, scripts, stylesheets or other attributes changed beyond the approved asset cache-version refresh")
 
               def outside_head(value):

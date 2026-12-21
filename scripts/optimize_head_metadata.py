@@ -172,6 +172,28 @@ def optimize_file(path: Path, root: Path) -> dict:
     before_body_text = before_body.group(0) if before_body else ""
     head = match.group(2)
 
+    # Add a page-specific description only when an indexable page has none.
+    # Existing descriptions and all noindex/redirect pages remain untouched.
+    existing_description = read_meta(head, "description")
+    robots_values = [
+        attrs(tag).get("content", "")
+        for tag in META_RE.findall(head)
+        if attrs(tag).get("name", "").casefold() in {"robots", "googlebot", "bingbot"}
+    ]
+    is_noindex = any(re.search(r"\bnoindex\b", value, re.I) for value in robots_values)
+    description_added = False
+    generated_description = ""
+    if not existing_description and not is_noindex:
+        title = first_text(original, "title")
+        h1 = first_text(original, "h1")
+        intro = first_text(original, "p")
+        basis = " ".join(item for item in (h1, intro, title) if item)
+        candidate = shorten(basis, 158)
+        if len(candidate) >= 50:
+            head, _ = set_meta(head, "description", candidate)
+            generated_description = candidate
+            description_added = True
+
     # Preserve existing HEAD metadata byte-for-byte. Only relocate charset tags
     # and compact/reposition the generated KOV JSON-LD script.
     charset_tags = []
@@ -205,6 +227,19 @@ def optimize_file(path: Path, root: Path) -> dict:
                 segment,
             )
         inner = transform_markup(inner, remove_charset)
+        # Permit only the exact page description generated above. Every other
+        # pre-existing HEAD node and attribute remains subject to byte-level comparison.
+        if description_added:
+            def remove_generated_description(segment: str) -> str:
+                def keep_or_remove(item: re.Match[str]) -> str:
+                    tag = item.group(0)
+                    values = attrs(tag)
+                    actual = html.unescape(values.get("content", "")).strip()
+                    if values.get("name", "").casefold() == "description" and actual == generated_description:
+                        return ""
+                    return tag
+                return META_RE.sub(keep_or_remove, segment)
+            inner = transform_markup(inner, remove_generated_description)
         # JSON-LD is intentionally moved to the end of HEAD; ignore only trailing whitespace
         # left around that managed script, while comparing all remaining markup exactly.
         return head_match.group(1) + inner.rstrip() + head_match.group(3)
@@ -257,6 +292,7 @@ def optimize_file(path: Path, root: Path) -> dict:
 
     final_head_match = HEAD_RE.search(updated)
     final_head = final_head_match.group(2) if final_head_match else ""
+    description_present = bool(read_meta(final_head, "description"))
     first_head_content = final_head.lstrip()
     if not re.match(r"<meta\b[^>]*\bcharset\s*=", first_head_content, re.I):
         raise ValueError(f"Charset declaration is not first in HEAD: {path.relative_to(root)}")
@@ -280,7 +316,8 @@ def optimize_file(path: Path, root: Path) -> dict:
         "final_bytes": len(updated.encode("utf-8")),
         "jsonld_scripts": script_count,
         "jsonld_head_bytes_saved": saved,
-        "description_added": False,
+        "description_added": description_added,
+        "description_present": description_present,
     }
 
 
@@ -295,6 +332,8 @@ def optimize_tree(root: Path) -> dict:
         "bytes_before": sum(item["original_bytes"] for item in reports),
         "bytes_after": sum(item["final_bytes"] for item in reports),
         "descriptions_added": sum(item["description_added"] for item in reports),
+        "pages_with_descriptions": sum(item["description_present"] for item in reports),
+        "pages_without_descriptions": sum(not item["description_present"] for item in reports),
     }
 
 
