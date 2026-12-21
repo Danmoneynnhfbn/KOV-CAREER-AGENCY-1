@@ -142,6 +142,10 @@ jobs:
               r'<link\b(?=[^>]*data-kov-ecosystem-style)[^>]*>',
               re.I,
           )
+          generated_layout_style_re = re.compile(
+              r'<link\b(?=[^>]*data-kov-generated-layout)[^>]*>',
+              re.I,
+          )
           head_re = re.compile(r'(<head\b[^>]*>)([\s\S]*?)(</head\s*>)', re.I)
           body_re = re.compile(r'<body\b[^>]*>[\s\S]*?</body\s*>', re.I)
           ecosystem_block_re = re.compile(
@@ -251,6 +255,8 @@ jobs:
                   match = head_re.search(value)
                   inner = generated_script.sub("", match.group(2))
                   inner = ecosystem_style_re.sub("", inner)
+                  # Cloudflare Pages intentionally injects this shared stylesheet on staged pages.
+                  inner = generated_layout_style_re.sub("", inner)
                   inner = taxonomy_meta.sub("", inner)
                   inner = re.sub(r'<!--\s*KOV (?:global|page-specific) descriptive metadata[^>]*-->', "", inner, flags=re.I)
                   inner = charset_meta.sub("", inner)
