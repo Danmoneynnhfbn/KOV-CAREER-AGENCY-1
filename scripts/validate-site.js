@@ -25,11 +25,11 @@ function walk(directory) {
   }
 }
 
-function resolveInternalUrl(value, pagePath) {
+function resolveInternalUrl(value, pageUrl) {
   if (!value || /^(?:#|data:|javascript:|mailto:|tel:|blob:)/i.test(value)) return null;
   let url;
   try {
-    url = new URL(value, `https://www.kovcareeragency.org/${pagePath}`);
+    url = new URL(value, pageUrl);
   } catch {
     return null;
   }
@@ -55,6 +55,20 @@ walk(root);
 for (const absolutePath of htmlFiles) {
   const pagePath = path.relative(root, absolutePath).split(path.sep).join("/");
   const source = fs.readFileSync(absolutePath, "utf8");
+  const canonicalHref = source.match(
+    /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/i
+  )?.[1];
+  let pageUrl = `https://www.kovcareeragency.org/${pagePath}`;
+  if (canonicalHref) {
+    try {
+      const canonicalUrl = new URL(canonicalHref, pageUrl);
+      if (["www.kovcareeragency.org", "kovcareeragency.org"].includes(canonicalUrl.hostname)) {
+        pageUrl = canonicalUrl.href;
+      }
+    } catch {
+      // Keep the file-path fallback when a page has an invalid canonical.
+    }
+  }
   const h1Count = (source.match(/<h1\b/gi) || []).length;
   const isRedirect = /<meta\b[^>]*http-equiv=["']refresh["']/i.test(source);
   if (isRedirect) redirectPages += 1;
@@ -64,7 +78,7 @@ for (const absolutePath of htmlFiles) {
   for (const match of source.matchAll(/<(a|link|script|img|source)\b[^>]*(?:href|src)=["']([^"']+)["'][^>]*>/gi)) {
     const tag = match[1].toLowerCase();
     const value = match[2];
-    const error = resolveInternalUrl(value, pagePath);
+    const error = resolveInternalUrl(value, pageUrl);
     if (error) {
       failures.push({ pagePath, error, tag });
       const key = `${tag}: ${error}`;
@@ -77,7 +91,7 @@ for (const absolutePath of htmlFiles) {
     if (/^(?:#|data:|javascript:|mailto:|tel:|blob:)/i.test(value)) continue;
     let url;
     try {
-      url = new URL(value, `https://www.kovcareeragency.org/${pagePath}`);
+      url = new URL(value, pageUrl);
     } catch {
       continue;
     }
