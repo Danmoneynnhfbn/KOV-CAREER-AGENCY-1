@@ -292,6 +292,7 @@ def optimize_file(path: Path, root: Path) -> dict:
 
     final_head_match = HEAD_RE.search(updated)
     final_head = final_head_match.group(2) if final_head_match else ""
+    description_present = bool(read_meta(final_head, "description"))
     first_head_content = final_head.lstrip()
     if not re.match(r"<meta\b[^>]*\bcharset\s*=", first_head_content, re.I):
         raise ValueError(f"Charset declaration is not first in HEAD: {path.relative_to(root)}")
@@ -316,6 +317,7 @@ def optimize_file(path: Path, root: Path) -> dict:
         "jsonld_scripts": script_count,
         "jsonld_head_bytes_saved": saved,
         "description_added": description_added,
+        "description_present": description_present,
     }
 
 
@@ -330,6 +332,8 @@ def optimize_tree(root: Path) -> dict:
         "bytes_before": sum(item["original_bytes"] for item in reports),
         "bytes_after": sum(item["final_bytes"] for item in reports),
         "descriptions_added": sum(item["description_added"] for item in reports),
+        "pages_with_descriptions": sum(item["description_present"] for item in reports),
+        "pages_without_descriptions": sum(not item["description_present"] for item in reports),
     }
 
 
