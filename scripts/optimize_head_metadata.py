@@ -182,6 +182,7 @@ def optimize_file(path: Path, root: Path) -> dict:
     ]
     is_noindex = any(re.search(r"\bnoindex\b", value, re.I) for value in robots_values)
     description_added = False
+    generated_description = ""
     if not existing_description and not is_noindex:
         title = first_text(original, "title")
         h1 = first_text(original, "h1")
@@ -190,6 +191,7 @@ def optimize_file(path: Path, root: Path) -> dict:
         candidate = shorten(basis, 158)
         if len(candidate) >= 50:
             head, _ = set_meta(head, "description", candidate)
+            generated_description = candidate
             description_added = True
 
     # Preserve existing HEAD metadata byte-for-byte. Only relocate charset tags
@@ -225,6 +227,19 @@ def optimize_file(path: Path, root: Path) -> dict:
                 segment,
             )
         inner = transform_markup(inner, remove_charset)
+        # Permit only the exact page description generated above. Every other
+        # pre-existing HEAD node and attribute remains subject to byte-level comparison.
+        if description_added:
+            def remove_generated_description(segment: str) -> str:
+                def keep_or_remove(item: re.Match[str]) -> str:
+                    tag = item.group(0)
+                    values = attrs(tag)
+                    actual = html.unescape(values.get("content", "")).strip()
+                    if values.get("name", "").casefold() == "description" and actual == generated_description:
+                        return ""
+                    return tag
+                return META_RE.sub(keep_or_remove, segment)
+            inner = transform_markup(inner, remove_generated_description)
         # JSON-LD is intentionally moved to the end of HEAD; ignore only trailing whitespace
         # left around that managed script, while comparing all remaining markup exactly.
         return head_match.group(1) + inner.rstrip() + head_match.group(3)
