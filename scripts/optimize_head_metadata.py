@@ -172,6 +172,26 @@ def optimize_file(path: Path, root: Path) -> dict:
     before_body_text = before_body.group(0) if before_body else ""
     head = match.group(2)
 
+    # Add a page-specific description only when an indexable page has none.
+    # Existing descriptions and all noindex/redirect pages remain untouched.
+    existing_description = read_meta(head, "description")
+    robots_values = [
+        attrs(tag).get("content", "")
+        for tag in META_RE.findall(head)
+        if attrs(tag).get("name", "").casefold() in {"robots", "googlebot", "bingbot"}
+    ]
+    is_noindex = any(re.search(r"\\bnoindex\\b", value, re.I) for value in robots_values)
+    description_added = False
+    if not existing_description and not is_noindex:
+        title = first_text(original, "title")
+        h1 = first_text(original, "h1")
+        intro = first_text(original, "p")
+        basis = " ".join(item for item in (h1, intro, title) if item)
+        candidate = shorten(basis, 158)
+        if len(candidate) >= 50:
+            head, _ = set_meta(head, "description", candidate)
+            description_added = True
+
     # Preserve existing HEAD metadata byte-for-byte. Only relocate charset tags
     # and compact/reposition the generated KOV JSON-LD script.
     charset_tags = []
@@ -280,7 +300,7 @@ def optimize_file(path: Path, root: Path) -> dict:
         "final_bytes": len(updated.encode("utf-8")),
         "jsonld_scripts": script_count,
         "jsonld_head_bytes_saved": saved,
-        "description_added": False,
+        "description_added": description_added,
     }
 
 
