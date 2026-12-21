@@ -180,7 +180,7 @@ def optimize_file(path: Path, root: Path) -> dict:
         for tag in META_RE.findall(head)
         if attrs(tag).get("name", "").casefold() in {"robots", "googlebot", "bingbot"}
     ]
-    is_noindex = any(re.search(r"\\bnoindex\\b", value, re.I) for value in robots_values)
+    is_noindex = any(re.search(r"\bnoindex\b", value, re.I) for value in robots_values)
     description_added = False
     if not existing_description and not is_noindex:
         title = first_text(original, "title")
