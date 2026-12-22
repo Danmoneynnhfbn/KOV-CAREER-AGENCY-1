@@ -1,9 +1,44 @@
 # KOV Career Agency Revamp — Master Roadmap and Execution Checkpoint
 
-Last checked: 29 November 2026
+Last checked: 22 December 2026
 Owner: KOV Career Agency
 Repository: https://github.com/Danmoneynnhfbn/KOV-CAREER-AGENCY-1
 Production domain: https://kovcareeragency.org
+
+## Current verified release checkpoint — 22 December 2026
+
+### Step 3 production release and live verification
+- **PR #61** — controlled page-description coverage and lossless HEAD preservation — merged to `master`; merge commit `b7db4ef15567591bf6e345ea03f566df6eb10c90`.
+- Cloudflare Pages build and deploy workflow `50929776679` completed successfully for that commit; deployment job `157219547725` reported success.
+- Production HTTP smoke workflow `50929778382` passed. It verified HTTP 200 and canonical metadata on seven key routes (home, about, services, pricing, candidate services, resume/CV and blog); confirmed 1,424 candidate sitemap URLs, 28 Global URLs and 4 editorial articles; checked 32 Global/blog pages and 56 legacy Global URL redirects.
+- Cloudflare container validation `50929778540` passed. The post-merge exhaustive responsive workflow `50929778334` was still in progress at the latest status check; do not record that run as passed until it finishes.
+- PR #61 validation passed the HEAD/JSON-LD, container, commercial-content and responsive checks before merge. The build processed 2,093 HTML pages, with one KOV discovery JSON-LD script per page. It reported 2,093 pages already had meta descriptions and **zero descriptions needed to be added**. No existing descriptions, canonical URLs, robots directives or social tags were rewritten.
+- The Step 3 metadata safeguard is a build-time coverage guard; the homepage customer-first transformation itself was already deployed in the earlier 29 November release.
+
+### Step 4 — service ecosystem re-verification
+- The managed Private Career Representation pathway, seven Individual Career Services and eight existing executive-specialist routes were rechecked on the current base release.
+- All 17 service routes contain exactly one H1, a canonical, a non-empty description, an indexable robots directive and a relevant inquiry or service handoff.
+- No new paid product, public URL, pricing promise, redirect, canonical, robots or sitemap change was needed. The eight specialist routes remain supporting routes, not eight additional products.
+- Persistent report: `development/STEP-4-CORE-SERVICE-QA-2026-12-22.md`.
+
+### Step 5 — 120-candidate service-market disposition
+- All 120 candidate rows were reviewed by scope class and publication gate: 35 section/audience variants; 25 distinct-page candidates; 14 component subtopics; 11 capability-confirmation candidates; 8 existing canonical offers; 8 managed workstreams; 7 audience variants; 6 owner-confirmation candidates; 3 supporting-guidance candidates; 2 format subtopics; and 1 explanatory term.
+- The current approved offer set remains one managed Private Career Representation service plus seven Individual Career Services. No additional standalone service passed all capability, deliverable, customer-intent and owner-approval gates in this review; **zero new service pages were approved or published**.
+- The current finalized Search Console period reviewed was 20 September–18 December 2026. The strongest candidate-side subject opportunity in the inspected specialist paths is executive interview coaching, which is already covered by the existing Career Coaching offer and specialist route. Search Console impressions are not search-volume forecasts or evidence of paid demand.
+- Persistent report: `development/STEP-5-SERVICE-MARKET-VALIDATION-2026-12-22.md`.
+
+### Step 6 — 610-page content audit and P0 triage
+- The read-only audit reconciled all 1,424 sitemap routes with source coverage and HTML: zero missing source files and zero reconciliation warnings.
+- It identified 610 pages with staged/draft/internal-planning disclosures while their source coverage record says published and sitemap=yes. Of these, 458 have a possible-placeholder flag and 152 do not. Across all sitemap pages, 140 are below 180 visible words; 47 pages are both placeholder-flagged and below 180 words (P0).
+- All 47 P0 routes were individually inspected in Search Console. The Google last-crawl results (25–27 November 2026, before the 29 November release) reported “Excluded by noindex”, robots.txt allowed and successful fetch. Those results are stale relative to the current release, and Google-selected canonical URLs varied. Do not treat them as current deployed state or bulk-edit indexing signals based on them.
+- The P0 route queue is saved at `development/STEP-6-P0-EDITORIAL-QUEUE-2026-12-22.csv`; full audit and disposition are at `development/STEP-6-610-PAGE-AUDIT-2026-12-22.md`.
+- **Substantive editorial replacement remains open:** these are numbered programme slots without approved unique subject briefs (specific country, industry, role, competency, market, year or salary jurisdiction). Do not invent subjects or source material. The 47-route audit/triage is complete, but the 610-page content programme is not.
+
+### Remaining programme work
+- Step 6 substantive page-specific research and rewriting remains open after owner-approved topic mapping and source packs are supplied.
+- Server-side enquiry intake remains not live; the public contact handoff remains mailto-based.
+- Conversion measurement and end-to-end intake analytics remain outstanding.
+- Continue the post-deployment responsive audit and refresh Search Console inspections after Google recrawls the 29 November/22 December releases.
 
 ## Current verified release checkpoint — 29 November 2026
 
@@ -72,7 +107,7 @@ The 120-row service catalogue is an internal research backlog, not 120 approved 
 
 Preserve existing useful public URLs and topics. Do not mass-delete or noindex based only on placeholder wording. Preserve the 18 existing datasets, central JSON-LD catalogue and existing HEAD metadata unless a specifically justified change is approved. Do not rewrite canonical, robots, title, description, Open Graph, Twitter or schema HEAD fields as part of body-only work without explicit justification.
 
-The editorial queue has 610 pages for individual review: P0 47; P1 generic-placeholder 411; P1 value review 73; P2 accuracy/source/differentiation 79. These are review priorities, not proof that every URL is indexed by Google.
+The current audit has 610 routes with staging/publication-status disclosures; 458 carry a possible-placeholder flag. The combined P0 set is 47 routes that are both placeholder-flagged and below 180 visible words. The current artifact does not support a verified route-level split of the remaining pages into the older P1 value-review and P2 source/accuracy buckets; use the live audit artifact and per-page decisions rather than assuming those older aggregate categories remain current. These are review flags, not proof that every URL is indexed by Google.
 
 The contact form currently uses a mailto handoff. The FastAPI/Supabase/Resend API is not connected to the production Pages hostname. Never claim reliable server-side lead capture until end-to-end submission, persistence and notification tests pass. Do not incur paid hosting, upgrade or usage charges without approval.
 
@@ -178,10 +213,10 @@ The 28 November audit found that the builder could copy internal `docs/commercia
 
 - [x] Step 1 — Current state and release-readiness audit completed; current blockers recorded.
 - [x] Step 2 — Phase 2 fixes, validation and approved release completed through PR #46.
-- [x] Step 3 — Homepage commercial transformation deployed to production.
-- [x] Step 4 — Seven Individual Career Services and eight existing specialist routes strengthened and connected to the managed representation offer.
-- [ ] Step 5 — Service-market validation and expansion.
-- [ ] Step 6 — Existing content quality programme.
+- [x] Step 3 — Homepage commercial transformation deployed to production; 22 December release and metadata/production smoke checks recorded above.
+- [x] Step 4 — Seven Individual Career Services and eight existing specialist routes re-verified 22 December; all 17 routes passed basic structure, metadata and inquiry-handoff checks.
+- [x] Step 5 — All 120 service candidates classified and dispositioned 22 December; no additional standalone offer met the evidence/capability/approval gates, so no new service pages were published.
+- [ ] Step 6 — 610-page audit and all 47 P0 Google inspections completed, but page-specific editorial replacement remains open pending approved subject mapping and credible source packs.
 - [x] Step 7 — Final-stage search index rebuilt and sitemap lastmod updated for 755 changed routes; 18 datasets and protected HEAD/JSON-LD preserved.
 - [ ] Step 8 — Reliable enquiry and intake.
 - [ ] Step 9 — Conversion measurement.
